@@ -66,7 +66,7 @@ const environment = {
     affinity:'logical processor 2 when available, otherwise least significant allowed affinity bit',
     trials,warmups
 };
-if (environment.order!=='orderc 0.10.0 Alpha')
+if (environment.order!=='orderc 0.10.1 Alpha')
     throw new Error('Unexpected Order version for selected comparison');
 write(join(output,'environment.json'),JSON.stringify(environment,null,2));
 

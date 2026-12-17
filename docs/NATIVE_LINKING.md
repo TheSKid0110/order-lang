@@ -58,3 +58,37 @@ Apply @layout("win64") recursively to by-value records and unions. Primitive, en
 Use asm_x64("pause") as a statement. The allowlist also accepts nop, lfence, sfence, mfence and int 3. Each call emits one literal instruction. There are no operands, general-purpose register outputs, stack adjustments, branches or user labels. No instruction on the list writes a general-purpose or XMM register. The breakpoint instruction can interrupt execution and should only be used with a debugger. The compiler treats every admitted instruction as a barrier. A pause is a spin hint and supplies no synchronization by itself. For unrestricted code, assemble a separate COFF file with ML64 and declare its exact Win64 interface.
 
 © 2026 Order Project · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Example code may be reused without attribution.
+
+## Choosing a Windows subsystem
+
+Use --subsystem windows for a desktop executable that starts without an automatic console. Use --subsystem console or omit the option for normal console startup. Both call int main() through the same Order startup code, with identical stack settings, global initialization, destruction and exit status. No WinMain is needed.
+
+~~~bat
+build\orderc examples\stability\window.ord --subsystem windows -o build\chart.exe
+build\orderc -c examples\stability\window.ord -o build\chart.obj
+build\orderc build\chart.obj --subsystem windows -o build\chart.exe
+build\orderc examples\first.ord --subsystem console -o build\first.exe
+~~~
+
+Specify the option once, on the final executable link. The lowercase names above are the only choices. The compiler rejects the option with -c, -lib, -dll or --emit-asm. In a Native Tools prompt, run dumpbin /headers build\chart.exe and look for subsystem 2 (Windows GUI). Console images use 3 (Windows CUI).
+
+## Grouped foreign declarations
+
+An external header may precede one declaration or a nonempty braced sequence of semicolon-terminated function prototypes and global variable declarations. Each member inherits the linkage, calling convention and optional DLL exactly as if the header were repeated. Braces add no scope. For example, call ui::UpdateWindow(hwnd) from outside the namespace. Without a filename, supply the COFF definitions at link time.
+
+~~~cpp
+namespace ui {
+    extern "ASM"("win64", "user32.dll") {
+        int ShowWindow(void* hwnd, int command);
+        int DestroyWindow(void* hwnd);
+        int UpdateWindow(void* hwnd);
+    }
+}
+
+extern "ASM"("win64") {
+    int coefficient;
+    int add(int a, int b);
+}
+~~~
+
+The usual Win64 restrictions apply. A variadic prototype needs a named fixed argument, for example double blend(int tag, ...). Overload selection happens in Order. Every overload of a foreign name still targets the same unmangled symbol, so callers must ensure ABI compatibility. Use separate native wrapper names for distinct exports. Keep each import name associated with one DLL. Function bodies, data initializers, nested blocks and declarations with their own linkage are invalid inside a group.

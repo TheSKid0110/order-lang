@@ -1,6 +1,6 @@
-# Order 0.10.0 Alpha language specification
+# Order 0.10.1 Alpha language specification
 
-This document describes the implemented 0.10.0 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
+This document describes the implemented 0.10.1 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
 
 ## Types, literals, and conversions
 
@@ -194,7 +194,7 @@ A discriminator indexes that ordered set starting at zero. For scalar-only alter
 The -O0, -O1, and -O2 compiler options affect implementation choices. Semantic checking, instantiation, integer overflow and conversion rules, cleanup and reference lifetimes apply at every level. The backend may reuse dead storage, omit unobservable computation, and forward directly into a compatible result destination when that preserves the language-visible behavior of a defined program. The compiler's stack and register layout is implementation-specific.
 
 
-## Compilation units and storage in 0.10.0 Alpha
+## Compilation units and storage in 0.10.1 Alpha
 
 A declared non-template member can be defined in the enclosing namespace using the owner name and `::`. Constructor and destructor definitions omit a return type. An uninitialized static field declaration in unit mode denotes external storage. Provide a single matching qualified definition for a shared field. Initialized in-class static fields share an address, initialization and destruction in each linked image. Template specializations have distinct storage. Separate executables and DLLs each have their own identity. Use an exported accessor when sharing across images. Program startup visits selected linked units in contribution order. Normal exit reverses that order. An archive member is not selected merely because it contains a global initializer.
 
@@ -207,3 +207,37 @@ Order calls use the private ABI. A DLL import supplies a DLL name in the Win64 d
 The [concurrency specification](CONCURRENCY.md) defines integer, Boolean and pointer atomic storage, qualified references, memory orders, intrinsics and the restrictions on conflicting accesses. An ordinary assignment with an atomic read on the right remains two accesses. The [assembly subset](NATIVE_LINKING.md#direct-assembly) admits a single literal instruction at each compiler barrier. Neither facility introduces a scheduler or a library.
 
 © 2026 Order Project · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Example code may be reused without attribution.
+
+## Choosing a Windows subsystem
+
+Use --subsystem windows for a desktop executable that starts without an automatic console. Use --subsystem console or omit the option for normal console startup. Both call int main() through the same Order startup code, with identical stack settings, global initialization, destruction and exit status. No WinMain is needed.
+
+~~~bat
+build\orderc examples\stability\window.ord --subsystem windows -o build\chart.exe
+build\orderc -c examples\stability\window.ord -o build\chart.obj
+build\orderc build\chart.obj --subsystem windows -o build\chart.exe
+build\orderc examples\first.ord --subsystem console -o build\first.exe
+~~~
+
+Specify the option once, on the final executable link. The lowercase names above are the only choices. The compiler rejects the option with -c, -lib, -dll or --emit-asm. In a Native Tools prompt, run dumpbin /headers build\chart.exe and look for subsystem 2 (Windows GUI). Console images use 3 (Windows CUI).
+
+## Grouped foreign declarations
+
+An external header may precede one declaration or a nonempty braced sequence of semicolon-terminated function prototypes and global variable declarations. Each member inherits the linkage, calling convention and optional DLL exactly as if the header were repeated. Braces add no scope. For example, call ui::UpdateWindow(hwnd) from outside the namespace. Without a filename, supply the COFF definitions at link time.
+
+~~~cpp
+namespace ui {
+    extern "ASM"("win64", "user32.dll") {
+        int ShowWindow(void* hwnd, int command);
+        int DestroyWindow(void* hwnd);
+        int UpdateWindow(void* hwnd);
+    }
+}
+
+extern "ASM"("win64") {
+    int coefficient;
+    int add(int a, int b);
+}
+~~~
+
+The usual Win64 restrictions apply. A variadic prototype needs a named fixed argument, for example double blend(int tag, ...). Overload selection happens in Order. Every overload of a foreign name still targets the same unmangled symbol, so callers must ensure ABI compatibility. Use separate native wrapper names for distinct exports. Keep each import name associated with one DLL. Function bodies, data initializers, nested blocks and declarations with their own linkage are invalid inside a group.

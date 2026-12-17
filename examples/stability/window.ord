@@ -1,19 +1,32 @@
 // A self-closing Win32 bar chart. Use a built-in window class.
-extern "ASM"("win64","user32.dll") void* CreateWindowExA(unsigned int ex,const char* cls,const char* title,unsigned int style,int x,int y,int w,int h,void* parent,void* menu,void* instance,void* param);
-extern "ASM"("win64","user32.dll") int DestroyWindow(void* w);
-extern "ASM"("win64","user32.dll") int UpdateWindow(void* w);
-extern "ASM"("win64","user32.dll") void* GetDC(void* w);
-extern "ASM"("win64","user32.dll") int ReleaseDC(void* w,void* dc);
-extern "ASM"("win64","gdi32.dll") int Rectangle(void* dc,int left,int top,int right,int bottom);
-extern "ASM"("win64","gdi32.dll") int TextOutA(void* dc,int x,int y,const char* text,int count);
-extern "ASM"("win64","user32.dll") unsigned long SetTimer(void* hwnd,unsigned long id,unsigned int ms,void* fn);
-extern "ASM"("win64","user32.dll") int KillTimer(void* hwnd,unsigned long id);
-extern "ASM"("win64","user32.dll") int GetMessageA(void* msg,void* window,unsigned int min,unsigned int max);
-extern "ASM"("win64","user32.dll") int TranslateMessage(void* msg);
-extern "ASM"("win64","user32.dll") long DispatchMessageA(void* msg);
+extern "ASM"("win64","user32.dll") {
+    void* CreateWindowExA(unsigned int ex,const char* cls,const char* title,unsigned int style,int x,int y,int w,int h,void* parent,void* menu,void* instance,void* param);
+    int DestroyWindow(void* w);
+    int UpdateWindow(void* w);
+    void* GetDC(void* w);
+    int ReleaseDC(void* w,void* dc);
+}
+extern "ASM"("win64","gdi32.dll") {
+    int Rectangle(void* dc,int left,int top,int right,int bottom);
+    int TextOutA(void* dc,int x,int y,const char* text,int count);
+}
+extern "ASM"("win64","user32.dll") {
+    unsigned long SetTimer(void* hwnd,unsigned long id,unsigned int ms,void* fn);
+    int KillTimer(void* hwnd,unsigned long id);
+    int GetMessageA(void* msg,void* window,unsigned int min,unsigned int max);
+    int TranslateMessage(void* msg);
+    long DispatchMessageA(void* msg);
+}
 @layout("win64") struct Message{void* hwnd;unsigned int code;unsigned long wp;long lp;unsigned int time;int x;int y;unsigned int extra;};
+extern "ASM"("win64","kernel32.dll") {
+    void* GetConsoleWindow();
+    unsigned int GetConsoleCP();
+}
 int main(){
-    void* w=CreateWindowExA(0u,&"STATIC",&"Order 0.10.0 Alpha",0x10c80000u,120,100,415,260,nullptr,nullptr,nullptr,nullptr);
+#if VERIFY_GUI
+    if(GetConsoleWindow()!=nullptr || GetConsoleCP()!=0u)return 5;
+#endif
+    void* w=CreateWindowExA(0u,&"STATIC",&"Order 0.10.1 Alpha",0x10c80000u,120,100,415,260,nullptr,nullptr,nullptr,nullptr);
     if(!w)return 1;
     UpdateWindow(w);
     void* dc=GetDC(w);

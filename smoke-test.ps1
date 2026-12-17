@@ -10,11 +10,16 @@ function Invoke-Checked([string]$tool){
     & $tool @args
     if($LASTEXITCODE -ne 0){throw "$tool $args failed with $LASTEXITCODE"}
 }
-function Test-Program([string]$file,[int]$expected=0){
+function Test-Program([string]$file,[int]$expected=0,[int]$subsystem=3){
     $data=[IO.File]::ReadAllBytes((Join-Path $work $file))
     $p=[BitConverter]::ToInt32($data,60)
     if([BitConverter]::ToUInt32($data,$p) -ne 17744 -or [BitConverter]::ToUInt16($data,$p+4) -ne 34404 -or [BitConverter]::ToUInt16($data,$p+24) -ne 523){throw "$file is not AMD64 PE32+"}
-    $proc=Start-Process -FilePath (Join-Path $work $file) -WorkingDirectory $work -WindowStyle Hidden -PassThru
+    if([BitConverter]::ToUInt16($data,$p+92) -ne $subsystem){throw "Wrong subsystem in $file"}
+    $info=New-Object System.Diagnostics.ProcessStartInfo
+    $info.FileName=Join-Path $work $file
+    $info.WorkingDirectory=$work
+    $info.UseShellExecute=$false
+    $proc=[Diagnostics.Process]::Start($info)
     if(!$proc.WaitForExit(20000)){$proc.Kill();throw "Timeout in $file"}
     if($proc.ExitCode -ne $expected){throw "$file exit $($proc.ExitCode), expected $expected"}
     Write-Host "PASS AMD64 $file exit $expected"
@@ -22,8 +27,8 @@ function Test-Program([string]$file,[int]$expected=0){
 Push-Location $work
 try{
     Write-Host "Test files retained in $work"
-    if((Get-FileHash $cc -Algorithm SHA256).Hash -ne 'FD8D2B974B3C4CD752A89F87A24B543A2C0D85FA0B9972766E14DFD494802D74'){throw 'Unexpected compiler digest'}
-    if((& $cc --version) -ne 'orderc 0.10.0 Alpha' -or $LASTEXITCODE){throw 'Unexpected compiler version'}
+    if((Get-FileHash $cc -Algorithm SHA256).Hash -ne '46C79A9234151A0B2C5AAD76B269FC5DD6D4099E55CAA29346F8112900590513'){throw 'Unexpected compiler digest'}
+    if((& $cc --version) -ne 'orderc 0.10.1 Alpha' -or $LASTEXITCODE){throw 'Unexpected compiler version'}
     Invoke-Checked $cc --help
     if(!$env:ORDERC_TOOLS -and !$env:VCToolsInstallDir){
         $finder=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -41,6 +46,9 @@ try{
     Write-Host 'PASS assembler and linker discovery'
     Invoke-Checked $cc "$examples\first.ord" -o basic.exe
     Test-Program basic.exe
+    Set-Content gui.ord 'extern "ASM"("win64","kernel32.dll"){void* GetConsoleWindow();unsigned int GetConsoleCP();} int main(){return GetConsoleWindow()==nullptr && GetConsoleCP()==0u ? 73 : 1;}' -Encoding ascii
+    Invoke-Checked $cc gui.ord --subsystem windows -o gui.exe
+    Test-Program gui.exe 73 2
     Invoke-Checked $cc "$examples\arrays.ord" -o arrays.exe
     Test-Program arrays.exe 42
     Invoke-Checked $cc -c "$examples\alpha\provider.ord" -o provider.obj
@@ -57,9 +65,9 @@ try{
     if(!$SkipEditor -and $code){
         $ext=Join-Path $work 'extensions'
         New-Item -ItemType Directory $ext|Out-Null
-        Copy-Item "$PSScriptRoot\editor\order" "$ext\order-local.order-language-0.10.0" -Recurse
+        Copy-Item "$PSScriptRoot\editor\order" "$ext\order-local.order-language-0.10.1" -Recurse
         $list=& $code.Source --user-data-dir "$work\profile" --extensions-dir $ext --list-extensions --show-versions
-        if($LASTEXITCODE -or $list -notcontains 'order-local.order-language@0.10.0'){throw 'Extension discovery failed'}
+        if($LASTEXITCODE -or $list -notcontains 'order-local.order-language@0.10.1'){throw 'Extension discovery failed'}
         Write-Host 'PASS VS Code isolated extension discovery'
     }else{Write-Host 'SKIP VS Code discovery (disabled or code.cmd absent)'}
     Write-Host 'PASS compiler smoke tests'

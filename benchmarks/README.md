@@ -2,6 +2,8 @@
 
 Benchmark code is [MIT licensed](LICENSE.txt). Measurements may be reused without attribution.
 
+The published measurements are from Order 0.10.0. No new timings were collected for 0.10.1.
+
 The geometric mean of Order -O2 execution time divided by MSVC /O2 time was **1.372×** on one Windows x64 host across 35 matched workloads. Lower is faster. Order took about 37.2% longer by this measure. Six matched workloads had lower Order medians. This result does not predict performance on another machine or application.
 
 The host used an Intel Core i5-11400H, Windows build 10.0.26300.10251 and MSVC 19.44.35227. Measurements used rotating execution order, QueryPerformanceCounter, four warm-ups and 32 timed trials per configuration. Each workload contributes one equally weighted ratio of medians. Five additional representation comparisons are excluded from the headline. Some verification jobs ran concurrently. The timed alpha build preceded final changes. All 120 linked Order code sections were independently rebuilt with the release binary and matched the timed SHA-256 hashes.
