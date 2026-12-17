@@ -1,6 +1,6 @@
 # v0.10.0-alpha
 
-Windows x64 release candidate. Publication is pending.
+Windows x64 prerelease.
 
 - Separate compilation supports inferred auto declarations from provider objects and libraries, and explicit typeof expressions. Declaration expressions do not run.
 - Trivial overlapping array assignments preserve original values. Nontrivial assignments visit ascending indices.

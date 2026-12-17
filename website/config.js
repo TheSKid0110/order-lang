@@ -1,3 +1,5 @@
-// Leave missing assets null to hide their download links.
-// After approval, supply complete HTTPS URLs for hosted assets if needed.
-window.orderLinks = { archive: null, checksum: null, repository: "https://github.com/TheSKid0110/order-lang" };
+window.orderLinks = {
+  "archive": "https://github.com/TheSKid0110/order-lang/releases/download/v0.10.0-alpha/Order-v0.10.0-alpha-windows-x64.zip",
+  "checksum": "https://github.com/TheSKid0110/order-lang/releases/download/v0.10.0-alpha/Order-v0.10.0-alpha-windows-x64.zip.sha256",
+  "repository": "https://github.com/TheSKid0110/order-lang"
+};

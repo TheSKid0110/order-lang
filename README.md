@@ -2,7 +2,9 @@
 
 Order is an experimental native systems programming language for Windows x64. Arrays have value semantics, references can own temporaries, and raw pointers occupy eight bytes. Order emits x64 assembly directly. Ordinary programs need no C or C++ runtime or mandatory standard library.
 
-**v0.10.0-alpha** is a local release candidate. The proprietary compiler is free for unlimited personal and commercial use, including paid hosted compilation. Installation or use signifies acceptance of the [compiler license](LICENSE.txt). Redistribution outside the permitted internal sharing arrangements requires prior written permission. Your applications remain royalty-free. The Windows compiler download is pending. This repository contains documentation, examples, editor support, benchmarks and the website. The compiler source is private.
+[Website](https://theskid0110.github.io/order-lang/) · [Download Windows x64](https://github.com/TheSKid0110/order-lang/releases/download/v0.10.0-alpha/Order-v0.10.0-alpha-windows-x64.zip) · [SHA-256](https://github.com/TheSKid0110/order-lang/releases/download/v0.10.0-alpha/Order-v0.10.0-alpha-windows-x64.zip.sha256)
+
+**v0.10.0-alpha** is an experimental prerelease. The proprietary compiler is free for unlimited personal and commercial use, including paid hosted compilation. Installation or use signifies acceptance of the [compiler license](LICENSE.txt). Redistribution outside the permitted internal sharing arrangements requires prior written permission. Your applications remain royalty-free. This repository contains documentation, examples, editor support, benchmarks and the website. The compiler source is private.
 
 ## Licensing
 
@@ -10,7 +12,7 @@ Examples and benchmark results may be reused without attribution. The [editor](e
 
 ## Install
 
-Once the compiler is published, download the Windows x64 ZIP and matching SHA-256 file from [GitHub Releases](https://github.com/TheSKid0110/order-lang/releases). Run the commands below from the extracted package. GitHub source archives omit the compiler. In PowerShell, compare the full hash with the checksum before extracting.
+Download the Windows x64 ZIP and matching SHA-256 file from [the GitHub prerelease](https://github.com/TheSKid0110/order-lang/releases/tag/v0.10.0-alpha). Run the commands below from the extracted package. GitHub source archives omit the compiler. In PowerShell, compare the full hash with the checksum before extracting.
 
 ~~~powershell
 Get-FileHash .\Order-v0.10.0-alpha-windows-x64.zip -Algorithm SHA256
