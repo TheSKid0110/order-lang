@@ -1,0 +1,28 @@
+int next(int& x) { return ++x; }
+int sum(int n, int a[n]) {
+    int s = 0;
+    for (int i = 0; i < n; i++) s += a[i];
+    return s;
+}
+int[] generate(int n) {
+    int a[n];
+    for (int i = 0; i < n; i++) a[i] = i + 1;
+    return a;
+}
+int main() {
+    short a = 30000, b = 30000;
+    if (a + b != -5536) return 1;
+    int n = 2;
+    int matrix[next(n)][2] = {{1, 2}, {3, 4}};
+    if (sizeof(matrix) != 24 || matrix[1][0] != 3 || matrix[2][1] != 0) return 2;
+    int data[] = generate(n);
+    if (sizeof(data) != 12 || sum(n, data) != 6) return 3;
+    int& ref = 4;
+    next(ref);
+    switch (ref) {
+    case 5: ref--; fallthrough;
+    case 4: return ref == 4 ? 0 : 4;
+    default: return 5;
+    }
+}
+

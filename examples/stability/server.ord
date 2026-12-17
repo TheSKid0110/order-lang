@@ -1,0 +1,36 @@
+extern "ASM"("win64","ws2_32.dll") int WSAStartup(unsigned short version,void* data);
+extern "ASM"("win64","ws2_32.dll") int WSACleanup();
+extern "ASM"("win64","ws2_32.dll") unsigned long socket(int af,int kind,int protocol);
+extern "ASM"("win64","ws2_32.dll") int connect(unsigned long s,void* addr,int len);
+extern "ASM"("win64","ws2_32.dll") int closesocket(unsigned long s);
+extern "ASM"("win64","ws2_32.dll") int send(unsigned long s,const char* buf,int len,int flags);
+extern "ASM"("win64","ws2_32.dll") int recv(unsigned long s,char* buf,int len,int flags);
+extern "ASM"("win64","ws2_32.dll") unsigned short htons(unsigned short port);
+@layout("win64") struct Endpoint {unsigned short family;unsigned short port;unsigned int address;long pad;};
+extern "ASM"("win64","ws2_32.dll") int bind(unsigned long s,void* address,int length);
+extern "ASM"("win64","ws2_32.dll") int listen(unsigned long s,int backlog);
+extern "ASM"("win64","ws2_32.dll") unsigned long accept(unsigned long s,void* address,void* length);
+int main(){
+    long data[64];
+    if(WSAStartup(514,&data))return 1;
+    unsigned long s=socket(2,1,6);
+    Endpoint endpoint{};
+    endpoint.family=2;endpoint.port=htons(27481);endpoint.address=0x0100007fu;
+    if(bind(s,&endpoint,sizeof(endpoint)) || listen(s,1))return 2;
+    unsigned long peer=accept(s,nullptr,nullptr);
+    if(peer==0xfffffffffffffffful)return 3;
+    char buf[14];int used=0;
+    while(used<14){
+        int n=recv(peer,&buf[used],14-used,0);
+        if(n<=0)return 4;
+        used+=n;
+    }
+    int sent=0;
+    while(sent<14){
+        int n=send(peer,&buf[sent],14-sent,0);
+        if(n<=0)return 5;
+        sent+=n;
+    }
+    closesocket(peer);closesocket(s);WSACleanup();
+    return 0;
+}

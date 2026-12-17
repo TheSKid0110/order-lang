@@ -1,0 +1,41 @@
+extern "ASM"("win64","ws2_32.dll") int WSAStartup(unsigned short version,void* data);
+extern "ASM"("win64","ws2_32.dll") int WSACleanup();
+extern "ASM"("win64","ws2_32.dll") unsigned long socket(int af,int kind,int protocol);
+extern "ASM"("win64","ws2_32.dll") int connect(unsigned long s,void* addr,int len);
+extern "ASM"("win64","ws2_32.dll") int closesocket(unsigned long s);
+extern "ASM"("win64","ws2_32.dll") int send(unsigned long s,const char* buf,int len,int flags);
+extern "ASM"("win64","ws2_32.dll") int recv(unsigned long s,char* buf,int len,int flags);
+extern "ASM"("win64","ws2_32.dll") unsigned short htons(unsigned short port);
+@layout("win64") struct Endpoint {unsigned short family;unsigned short port;unsigned int address;long pad;};
+int request(unsigned long s){
+    Endpoint endpoint{};
+    endpoint.family=2;
+    endpoint.port=htons(27481);
+    endpoint.address=0x0100007fu;
+    if(connect(s,&endpoint,sizeof(endpoint))!=0)return 3;
+    char msg[]="Order loopback";
+    char reply[14];
+    int sent=0;
+    while(sent<14){
+        int n=send(s,&msg[sent],14-sent,0);
+        if(n<=0)return 4;
+        sent+=n;
+    }
+    int used=0;
+    while(used<14){
+        int n=recv(s,&reply[used],14-used,0);
+        if(n<=0)return 5;
+        used+=n;
+    }
+    for(int i=0;i<14;++i)if(reply[i]!=msg[i])return 6;
+    return 0;
+}
+int main(){
+    long data[64];
+    if(WSAStartup(514,&data)!=0)return 1;
+    unsigned long s=socket(2,1,6);
+    int status=2;
+    if(s!=0xfffffffffffffffful){status=request(s);closesocket(s);}
+    WSACleanup();
+    return status;
+}

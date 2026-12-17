@@ -1,0 +1,11 @@
+int main() {
+    unsigned int seed;
+    while (BenchNext(&seed)) {
+        prepare(seed);
+        unsigned int measured_seed = BenchStart();
+        unsigned int result = kernel(measured_seed);
+        BenchStop(result);
+        BenchMetadata(payload());
+    }
+    return 0;
+}

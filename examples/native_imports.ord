@@ -1,0 +1,9 @@
+extern "ASM"("win64", "kernel32.dll") void* GetCurrentProcess();
+extern "ASM"("win64", "kernel32.dll") int GetProcessId(void* process);
+extern "ASM"("win64", "kernel32.dll") int GetCurrentProcessId();
+
+int main() {
+    void* process = GetCurrentProcess();
+    int id = GetProcessId(process);
+    return id != 0 && id == GetCurrentProcessId() ? 0 : 1;
+}

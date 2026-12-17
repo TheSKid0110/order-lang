@@ -1,0 +1,6 @@
+extern int factor;
+namespace calc {
+    int sum(int n);
+    long sum(long n);
+}
+template<T> T square(T x){return x*x;}

@@ -1,0 +1,37 @@
+extern "ASM"("win64","kernel32.dll") void* CreateThread(void* security,unsigned long stack,unsigned int(void*)* worker,void* arg,unsigned int flags,unsigned int* id);
+extern "ASM"("win64","kernel32.dll") unsigned int WaitForSingleObject(void* handle,unsigned int timeout);
+extern "ASM"("win64","kernel32.dll") int CloseHandle(void* handle);
+@layout("win64") struct State {
+    @atomic long total;
+    @atomic int completed;
+    long partial[4];
+};
+State shared{};
+unsigned int worker(void* p){
+    int id=*(int*)p;
+    long sum=0;
+    for(int i=id+1;i<=40000;i+=4){
+        long term=(long)i*i;
+        sum+=term;
+        shared.total+=term;
+    }
+    shared.partial[id]=sum;
+    shared.completed++;
+    return 0u;
+}
+int main(){
+    int ids[4]={0,1,2,3};
+    void* threads[4];
+    for(int i=0;i<4;++i){
+        threads[i]=CreateThread(nullptr,0ul,&worker,&ids[i],0u,nullptr);
+        if(!threads[i])return 1;
+    }
+    while(atomic_load(shared.completed,memory_order::acquire)!=4)asm_x64("pause");
+    long check=0;
+    for(int i=0;i<4;++i){
+        check+=shared.partial[i];
+        if(WaitForSingleObject(threads[i],10000u)!=0u)return 2;
+        CloseHandle(threads[i]);
+    }
+    return check==shared.total && check==40000l*40001l*80001l/6l?0:3;
+}

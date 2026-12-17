@@ -1,0 +1,25 @@
+int add(int a, int b) { return a + b; }
+int sub(int a, int b) { return a - b; }
+
+template<T> typedef T(T, T)* Operation;
+
+template<T> T apply(T a, T b, T(T, T)* operation) {
+    return (*operation)(a, b);
+}
+
+template<T, T(T, T)* Function> T direct(T a, T b) {
+    return (*Function)(a, b);
+}
+
+struct Callback {
+    int(int, int)* target;
+};
+
+int main() {
+    auto* p = &add;
+    Operation<int> q = &sub;
+    Callback calls[2]{{p}, {q}};
+    return apply(20, 22, calls[0].target) == 42 &&
+           (*calls[1].target)(50, 8) == 42 &&
+           direct<int, &add>(40, 2) == 42 ? 0 : 1;
+}

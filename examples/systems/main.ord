@@ -1,0 +1,7 @@
+#include "math.ordh"
+int main(){
+    if(factor!=2 || calc::sum(4)!=60)return 1;
+    factor=3;
+    if(calc::sum(3)!=42 || calc::sum(10l)!=55l)return 2;
+    return square(factor)==9?0:3;
+}

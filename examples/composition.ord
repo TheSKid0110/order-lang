@@ -1,0 +1,32 @@
+#define DOUBLE(x) ((x) + (x))
+
+#compose MOVEMENT {
+    void move(int distance) { position += distance; }
+
+    void reset() {
+        position = 0;
+    }
+}
+
+struct Dog {
+    int position;
+    MOVEMENT
+};
+
+struct Car {
+    int position;
+    int speed;
+    MOVEMENT
+};
+
+#ifdef WINDOWS
+int main() {
+    Dog dog{0};
+    Car car{0, 10};
+    dog.move(DOUBLE(6));
+    car.move(30);
+    return dog.position + car.position == 42 ? 0 : 1;
+}
+#else
+source for another platform
+#endif

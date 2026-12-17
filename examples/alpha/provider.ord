@@ -1,0 +1,5 @@
+#include "shared.ordh"
+int starts;
+int ends;
+auto choose(bool flag){if(flag)return Shared::value.n;return 7l;}
+int* address(){return &Shared::counter;}

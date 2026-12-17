@@ -1,0 +1,37 @@
+// A self-closing Win32 bar chart. Use a built-in window class.
+extern "ASM"("win64","user32.dll") void* CreateWindowExA(unsigned int ex,const char* cls,const char* title,unsigned int style,int x,int y,int w,int h,void* parent,void* menu,void* instance,void* param);
+extern "ASM"("win64","user32.dll") int DestroyWindow(void* w);
+extern "ASM"("win64","user32.dll") int UpdateWindow(void* w);
+extern "ASM"("win64","user32.dll") void* GetDC(void* w);
+extern "ASM"("win64","user32.dll") int ReleaseDC(void* w,void* dc);
+extern "ASM"("win64","gdi32.dll") int Rectangle(void* dc,int left,int top,int right,int bottom);
+extern "ASM"("win64","gdi32.dll") int TextOutA(void* dc,int x,int y,const char* text,int count);
+extern "ASM"("win64","user32.dll") unsigned long SetTimer(void* hwnd,unsigned long id,unsigned int ms,void* fn);
+extern "ASM"("win64","user32.dll") int KillTimer(void* hwnd,unsigned long id);
+extern "ASM"("win64","user32.dll") int GetMessageA(void* msg,void* window,unsigned int min,unsigned int max);
+extern "ASM"("win64","user32.dll") int TranslateMessage(void* msg);
+extern "ASM"("win64","user32.dll") long DispatchMessageA(void* msg);
+@layout("win64") struct Message{void* hwnd;unsigned int code;unsigned long wp;long lp;unsigned int time;int x;int y;unsigned int extra;};
+int main(){
+    void* w=CreateWindowExA(0u,&"STATIC",&"Order 0.10.0 Alpha",0x10c80000u,120,100,415,260,nullptr,nullptr,nullptr,nullptr);
+    if(!w)return 1;
+    UpdateWindow(w);
+    void* dc=GetDC(w);
+    if(!dc){DestroyWindow(w);return 2;}
+    int ok=TextOutA(dc,16,12,&"Squares from 1 to 12",20);
+    for(int i=1;i<=12;++i)
+        if(!Rectangle(dc,30*i-12,200-i*i,30*i+10,201))ok=0;
+    ReleaseDC(w,dc);
+    unsigned long timer=SetTimer(nullptr,0ul,1200u,nullptr);
+    if(!timer)return 5;
+    Message msg{};
+    while(true){
+        int status=GetMessageA(&msg,nullptr,0u,0u);
+        if(status<=0)return status<0?6:0;
+        if(msg.code==275u && msg.wp==timer)break;
+        TranslateMessage(&msg);DispatchMessageA(&msg);
+    }
+    KillTimer(nullptr,timer);
+    if(!DestroyWindow(w))return 3;
+    return ok?0:4;
+}

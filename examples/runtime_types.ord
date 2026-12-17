@@ -1,0 +1,26 @@
+template<T> T square(T x) { return x * x; }
+
+auto generate(bool integer) {
+    if (integer) return (char)10;
+    return 2.5f;
+}
+
+int verify(bool flag) {
+    auto x = generate(flag);
+    auto& alias = x;
+    auto* pointer = &x;
+    alias = 3.7f;
+
+    auto squared = square(x);
+    typeof(x) other = 5;
+
+    if (sizeof(*pointer) != sizeof(x) || sizeof(other) != sizeof(x)) return 1;
+    if (typeof(x) == char) {
+        return sizeof(x) == 1 && (x & 3) == 3 && (int)squared == 9 ? 0 : 2;
+    }
+    return sizeof(x) == 4 && (int)squared == 13 && (int)other == 5 ? 0 : 3;
+}
+
+int main() {
+    return verify(true) + verify(false);
+}

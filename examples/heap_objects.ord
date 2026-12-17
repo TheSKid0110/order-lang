@@ -1,0 +1,29 @@
+int destroyed;
+
+struct Item {
+    int value;
+    int* address;
+
+    Item(int n) { value{n}; address{&value}; }
+    ~Item() { if (address == &value) destroyed += value; }
+};
+
+int main() {
+    int* number = new int{42};
+    if (number == nullptr || *number != 42) return 1;
+    delete number;
+
+    Item* item = new Item{6};
+    if (item == nullptr || item->address != &item->value) return 2;
+    delete item;
+
+    Item* storage = (Item*)alloc(sizeof(Item));
+    if (storage == nullptr) return 3;
+    {
+        (*storage){3};
+        storage->~Item();
+        (*storage){5};
+    }
+    free storage;
+    return destroyed == 14 ? 0 : 4;
+}

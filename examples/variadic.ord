@@ -1,0 +1,19 @@
+void add(int& total, int value) { total += value; }
+void add(int& total, float value) { total += (int)value; }
+void add(int& total, char value) { total += (int)value; }
+
+int sum(auto... values) {
+    int total = 0;
+    for (auto& value : values) {
+        add(total, value);
+    }
+    return total;
+}
+
+int forward(auto... args) {
+    return sum(args...);
+}
+
+int main() {
+    return forward() == 0 && forward(2, 3.5f, 'A') == 70 ? 0 : 1;
+}

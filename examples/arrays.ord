@@ -1,0 +1,16 @@
+void change_copy(int values[3]) {
+    values[0] = 100;
+}
+
+void change_original(int (&values)[3]) {
+    int* first = &values;
+    *first[1] = 30;
+}
+
+int main() {
+    int values[3] = {1, 5, 6};
+    int snapshot[3] = values;
+    change_copy(values);
+    change_original(values);
+    return values[0] + values[1] + snapshot[1] + snapshot[2]; // 42
+}

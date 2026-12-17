@@ -1,0 +1,35 @@
+{
+  "name": "order-language",
+  "publisher": "order-local",
+  "displayName": "Order Language",
+  "version": "0.10.0",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "order",
+        "aliases": [
+          "Order"
+        ],
+        "extensions": [
+          ".ord",
+          ".ordh"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "order",
+        "scopeName": "source.order",
+        "path": "./syntaxes/order.tmLanguage.json"
+      }
+    ]
+  },
+  "license": "MIT"
+}

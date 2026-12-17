@@ -1,0 +1,24 @@
+template<T, int N = 3>
+struct Buffer {
+    T data[N];
+    T get(int index) { return data[index]; }
+    template<U> U first() { return (U)data[0]; }
+};
+
+template<T, int N> typedef T[N] Array;
+template<T, U, R> R combine(T a, U b) { return a + b; }
+
+template<int N> int factorial() {
+    if (N <= 1) return 1;
+    else return N * factorial<N - 1>();
+}
+
+int main() {
+    Buffer<int> b;
+    b.data[0] = 42;
+    Array<int, 2 + 3> items;
+    double x = combine(10, 2.5f);
+    auto y = combine<int, float, double>(10, 2.5f);
+    return b.get(0) == 42 && b.first<double>() == 42.0 && countof(items) == 5 &&
+        x == 12.0 && y == x && factorial<5>() == 120 ? 0 : 1;
+}

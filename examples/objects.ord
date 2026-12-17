@@ -1,0 +1,35 @@
+int log;
+
+struct Point {
+    char tag;
+    int x = 1;
+    int y;
+    Point(int a, int b) {
+        y{b};
+        log = log + 1;
+        x{a};
+        tag{'p'};
+    }
+    int sum() const { return x + y; }
+};
+
+struct Event {
+    int code;
+    Event(int n) { code{n}; }
+    ~Event() { log = log * 10 + code; }
+};
+
+Point make(int n) { return Point{n, n + 1}; }
+
+int main() {
+    Point& p = make(4);
+    const Point* ptr = &p;
+    if (sizeof(Point) != 9 || alignof(Point) != 1 || offsetof(Point, x) != 1) return 1;
+    if (ptr->sum() != 9 || log != 1) return 2;
+    log = 0;
+    {
+        Event a{1};
+        Event b{2};
+    }
+    return log == 21 ? 0 : 3;
+}

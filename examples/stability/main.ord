@@ -1,0 +1,9 @@
+#include "api.ordh"
+int even(int n){return n?odd(n-1):1;}
+int main(){
+    int n=17;
+    int a[]=series(n);
+    if(sizeof(a)!=68ul || sum(a)!=1496)return 1;
+    {Counter c{a[3]};if(c.read()!=9 || Counter::alive!=1)return 2;}
+    return Counter::alive==0 && odd(13) && even(18)?0:3;
+}

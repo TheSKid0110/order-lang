@@ -1,0 +1,60 @@
+# Native linking and interoperability
+
+Run commands in an x64 Developer Command Prompt, or point ORDERC_TOOLS at the directory containing ml64.exe and link.exe. The standalone compiler uses LINK /LIB to create archives and import libraries. The comparison benchmark also needs the C++ compiler and Windows SDK.
+
+~~~bat
+build\orderc -c examples\systems\math.ord -o build\math.obj
+build\orderc -c examples\systems\main.ord -o build\app.obj
+build\orderc build\app.obj build\math.obj -o build\direct.exe
+build\orderc -lib build\math.obj -o build\utilities.lib
+build\orderc examples\systems\main.ord build\utilities.lib -o build\app.exe
+~~~
+
+The default object path is the source basename with .obj in the current directory. Use distinct output names for same-basename inputs. The output directory must exist. Use lowercase extensions. Both direct objects and Microsoft-format static libraries can participate in the same link. For a single source without separate inputs, the original compiler path still diagnoses a missing main before assembly.
+
+## Unit contract
+
+Include declarations through #include and a shared header. Use explicit parameter names. Overloads resolve in the caller before code generation. Use matching declarations, layouts and passing modes across units. Keep inline methods and templates in shared headers. Use static for private definitions. Rebuild all inputs after upgrading.
+
+Use a shared declaration for runtime arrays, array references and array pointers. Runtime value results use private stack transfer in unit mode, including explicit dependent sizes. Parameter shapes travel in separate slots. Parameter names in dependent expressions are normalized by position. Use identical expressions across declarations. See [return contracts](LANGUAGE.md#separate-runtime-results).
+
+Define declared members in the surrounding namespace with `T::T`, `T::~T` or `int T::read() const`. In unit mode a field declared `static int n;` requires one `int T::n=0;` definition when used. An initialized in-class field has one address and lifetime per linked image and template specialization. Keep definitions and referenced helper behavior identical across units. Independent images have separate state. Ownership classification must be available from the common header.
+
+Storage begins zero-filled. Initialization functions run in linked contribution order, then the executable calls main. Within each unit definitions initialize in source order. A header-only extern declaration never initializes storage. On normal return, teardown uses reverse unit order and reverse construction order. A startup record alone never selects an archive member. Direct objects follow input order in the tested linker. Archive contributions follow linker extraction and placement. Use explicit initialization calls for dependencies between libraries. The driver still inspects metadata for all members, so raw /include symbols or exports can select additional members. An explicit process termination bypasses ordinary executable cleanup. See [DLL lifecycle](DLL_DEVELOPMENT.md).
+
+## Inferred returns
+
+~~~bat
+build\orderc -c examples\alpha\provider.ord -o build\p.obj
+build\orderc -lib build\p.obj -o build\p.lib
+build\orderc -c --use build\p.lib examples\alpha\consumer.ord -o build\c.obj
+build\orderc build\c.obj build\p.lib -o build\alpha.exe
+build\alpha.exe
+~~~
+
+Alternatively compile both sources in one invocation, provider first. Objects and libraries on the link line are scanned before any source. Repeat --use with an object or archive to read dependencies without linking them. Supply actual providers again at final link. Build in dependency order and break cycles with concrete or independently resolvable typeof contracts.
+
+Final linking checks expected records against supplied providers and the linker resolves type-specific symbols. Stale here means a contract mismatch. No source timestamp or body freshness check is performed. Rebuild changed providers and their dependents. All archive member records participate in validation even when LINK later extracts only some members. Foreign COFF has no Order contract checks.
+
+## Foreign boundary
+
+~~~cpp
+extern "ASM"("win64") int coefficient;
+extern "ASM"("win64") int add(int a,int b);
+extern "ASM"("win64","foreign.dll") double blend(int tag,...);
+extern "ASM"("win64","foreign.dll") int shared_data;
+~~~
+
+Supply the object or archive containing a raw symbol as a link input. Raw names resolve through linker aliases, which also permit C names that coincide with MASM opcodes. Raw declarations force inclusion of the corresponding symbol. Supply C linkage from C++ counterparts. A DLL declaration instead resolves by its exact export name through an import address slot. An imported data access reads the slot before accessing storage. Avoid ambiguous same-name imports from different DLLs.
+
+The driver uses /NODEFAULTLIB. Missing external runtime symbols produce linker diagnostics. Supply self-contained compatible code or explicitly arrange its dependencies. Check final imports with dumpbin /imports, including dependencies of third-party DLLs. Ordinary Order programs require no CRT.
+
+Win64 uses RCX, RDX, R8 and R9 or the XMM register at the corresponding argument position. The caller supplies 32 bytes of home space and eight-byte stack slots after position four with 16-byte call alignment. Integer and pointer results use RAX, Boolean results use AL and floating results use XMM0. Order long is 64 bits, so model a Windows LONG or BOOL as int. Order bool occupies one byte.
+
+Apply @layout("win64") recursively to by-value records and unions. Primitive, enum, ordinary pointer, compatible nested and nonempty fixed-array fields are supported. References, atomic fields, empty fields and methods are rejected. Sizes 1, 2, 4 and 8 travel as integer bits. Other records travel by aligned temporary address and use a hidden destination in argument position one for returns. An aggregate callback signature in an extern "ASM" declaration selects Win64 recursively for its by-value record operands and result. A native function address retains that convention through auto inference. An ordinary Order function with aggregate operands cannot substitute for that callback. A variadic declaration needs at least one fixed argument. Trailing float becomes double and narrower integers become int. Floating arguments in the first four positions also enter the integer register for variadic calls. Variadic definitions and addresses of variadic functions are unsupported. Do not cast an incompatible callback to bypass the signature checks.
+
+## Direct assembly
+
+Use asm_x64("pause") as a statement. The allowlist also accepts nop, lfence, sfence, mfence and int 3. Each call emits one literal instruction. There are no operands, general-purpose register outputs, stack adjustments, branches or user labels. No instruction on the list writes a general-purpose or XMM register. The breakpoint instruction can interrupt execution and should only be used with a debugger. The compiler treats every admitted instruction as a barrier. A pause is a spin hint and supplies no synchronization by itself. For unrestricted code, assemble a separate COFF file with ML64 and declare its exact Win64 interface.
+
+© 2026 Order Project · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Example code may be reused without attribution.

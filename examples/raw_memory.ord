@@ -1,0 +1,15 @@
+bool resize(void*& buffer, unsigned long bytes) {
+    return realloc(buffer, bytes);
+}
+
+int main() {
+    void* buffer = alloc(100);
+    if (buffer == nullptr) return 1;
+    unsigned char* bytes = (unsigned char*)buffer;
+    *bytes[0] = 42;
+    if (!resize(buffer, 200) || *(unsigned char*)buffer != 42) return 2;
+    if (!resize(buffer, 1) || *(unsigned char*)buffer != 42) return 3;
+    if (!resize(buffer, 0) || buffer == nullptr) return 4;
+    free buffer;
+    return 0;
+}

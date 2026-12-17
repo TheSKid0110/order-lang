@@ -1,0 +1,12 @@
+struct Counter {
+    static int alive;
+    int value;
+    Counter(int x);
+    ~Counter();
+    int read() const;
+};
+int[] series(int n);
+int sum(int a[]);
+int odd(int n);
+int even(int n);
+template<T> T square(T x){return x*x;}

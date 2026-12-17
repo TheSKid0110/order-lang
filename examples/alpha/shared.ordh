@@ -1,0 +1,6 @@
+extern int starts;
+extern int ends;
+struct Life{int n;Life(){n=42;starts++;}~Life(){ends++;}};
+struct Shared{static Life value{};static int counter=3;};
+auto choose(bool flag);
+int* address();

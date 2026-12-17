@@ -1,0 +1,15 @@
+enum Kind:unsigned short {Tick=2};
+@layout("win64") struct Point{short x;short y;};
+@layout("win64") union Payload{double d;long bits;};
+@layout("win64") struct Packet{Kind tag;Point pt;int data[3];Payload value;int* counter;};
+@export extern "ASM"("win64") Packet mapPacket(Packet p,Packet(Packet)* transform){
+    Packet result=(*transform)(p);
+    result.data[1]+=result.pt.y;
+    result.value.d+=1.5;
+    (*result.counter)++;
+    return result;
+}
+@export extern "ASM"("win64") int geometry(){
+    return sizeof(Packet)==40 && alignof(Packet)==8 && offsetof(Packet,pt)==2 &&
+        offsetof(Packet,data)==8 && offsetof(Packet,value)==24 && offsetof(Packet,counter)==32?1:0;
+}

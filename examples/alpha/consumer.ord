@@ -1,0 +1,9 @@
+#include "shared.ordh"
+int main(){
+    if(starts!=1 || ends!=0 || address()!=&Shared::counter)return 1;
+    (*address())++;
+    if(Shared::counter!=4)return 2;
+    auto a=choose(true);
+    auto b=choose(false);
+    return typeof(a)==int && typeof(b)==long && (int)a==42 && (long)b==7l?0:3;
+}

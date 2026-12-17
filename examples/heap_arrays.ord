@@ -1,0 +1,34 @@
+int created;
+int destroyed;
+
+struct Item {
+    int id;
+    Item() { id{++created}; }
+    ~Item() { destroyed = destroyed * 10 + id; }
+};
+
+Item[]* create(int count) {
+    return new Item[count];
+}
+
+void destroy(Item[]* items) {
+    delete items[];
+}
+
+int main() {
+    Item[2]* fixed = new Item[2];
+    if (fixed == nullptr || (*fixed)[1].id != 2) return 1;
+    delete fixed[];
+
+    Item[]* items = create(3);
+    if (items == nullptr || sizeof(*items) != 12 || (*items)[2].id != 5) return 2;
+    destroy(items);
+
+    int[][]* grid = new int[2][3]{{1, 2}, {3}};
+    if (grid == nullptr || sizeof(grid) != 8 || sizeof(*grid) != 24) return 3;
+    (*grid)[1][2] = 42;
+    int* flat = (int*)grid;
+    int answer = *flat[5];
+    delete grid[];
+    return destroyed == 21543 && answer == 42 ? 0 : 4;
+}

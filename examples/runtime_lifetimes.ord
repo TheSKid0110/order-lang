@@ -1,0 +1,34 @@
+int copied;
+int destroyed;
+
+struct Small {
+    int number;
+    int* self;
+    Small(int n) { number{n}; self{&number}; }
+    Small(const Small& src) { number{src.number}; self{&number}; copied++; }
+    ~Small() { if (self == &number) destroyed++; else destroyed = -100; }
+};
+
+struct Large {
+    long number;
+    long* self;
+    int extra;
+    Large(int n) { number{n}; self{&number}; extra{0}; }
+    Large(const Large& src) { number{src.number}; self{&number}; extra{src.extra}; copied++; }
+    ~Large() { if (self == &number) destroyed++; else destroyed = -100; }
+};
+
+auto create(bool small) {
+    if (small) { Small value{42}; return value; }
+    Large value{42};
+    return value;
+}
+
+int main() {
+    for (int i = 0; i < 10; i++) {
+        auto& result = create(i % 2 == 0);
+        auto copy = result;
+        if (result.self != &result.number || copy.self != &copy.number || (int)copy.number != 42) return 1;
+    }
+    return copied == 20 && destroyed == 30 ? 0 : 2;
+}

@@ -1,0 +1,64 @@
+Order Compiler License | v0.10.0-alpha
+Copyright © 2026 Order Project. All rights reserved except as granted below.
+
+1. Acceptance and scope
+
+Order Project is the pseudonym of the copyright holder and licensor. “You” means the individual or organization accepting these terms. If you act for an organization, you must have authority to accept on its behalf. Read these terms before installing or using the Order 0.10.0 Alpha compiler. By installing or using it, you agree to these terms. If you disagree, do not install or use it.
+
+This license covers the proprietary compiler executable (orderc.exe). The separate permissions in sections 4 and 9 govern output and accompanying materials. They do not require acceptance of the compiler license to exercise independently granted rights. Order Project retains ownership of the compiler. No compiler source rights are granted.
+
+2. Free use
+
+Order Project grants you a worldwide, nonexclusive, perpetual license to install, copy for backup and run this version for any personal, educational or commercial purpose, subject to these terms and section 7. There are no fees, royalties, subscriptions, revenue thresholds, seat limits, device limits or expiration dates. You may use it in automated builds, continuous integration and cloud environments.
+
+You may share unmodified copies with employees and authorized contractors for work on your behalf, including through restricted internal repositories, build servers and private container images. Keep this license with those copies. Limit access to authorized users and require compliance with these terms.
+
+You may provide free or paid compilation services, including online IDEs and APIs, without additional permission. Keep the compiler on infrastructure under your control. Customers may submit code and receive output. This permission does not allow delivery of the compiler to customers.
+
+3. Compiler restrictions
+
+Except as expressly permitted here or where applicable law prevents a restriction, you need prior written permission from Order Project to redistribute, mirror, sublicense, sell, bundle, repackage or otherwise supply copies of the compiler to others, or to modify, patch, adapt, reverse engineer, decompile or disassemble it. You may share links to official downloads. These restrictions do not limit inspection of your generated assembly or compiled applications.
+
+4. Your programs and generated code
+
+You retain your rights in your programs. Order Project claims no ownership of your work through compilation. You may use, inspect, modify, license, sell and distribute your applications under terms of your choice, including proprietary and open-source terms, without royalties, attribution or a requirement to include this license.
+
+To the extent Order Project owns rights in generated support code, it grants you and downstream recipients perpetual, worldwide, royalty-free permission to use, copy, modify, sublicense and distribute that code within compiled applications, including modified applications. No additional conditions apply to that grant. This does not authorize bundling orderc.exe. Third-party code and dependencies remain subject to their own terms.
+
+5. Independent implementations and branding
+
+Anyone may independently implement the Order language, including in compilers, interpreters and compatible tools. This permission does not grant access to proprietary source or remove section 3 restrictions on the compiler. Copying or adapting documentation is subject to its separate license.
+
+You may describe compatibility with Order and state that software was written in Order. No license to use the official logo or present a product as official is granted. Except as permitted by applicable law, use of the logo requires authorization. Do not impersonate Order Project or falsely imply sponsorship, approval or endorsement.
+
+6. Offline use, privacy and support
+
+This compiler version works offline with the required local toolchain. It requires no account, activation or network communication. It does not collect telemetry, transmit source code or personal information to Order Project, or automatically report crashes. You may voluntarily submit reports. Websites, hosted compilation services, third-party tools and programs you compile have their own practices.
+
+Order Project has no contractual obligation to provide support, maintenance, bug fixes, security patches or updates. Development may stop. Later versions may be offered under different terms. Neither discontinuation nor later terms change the license granted for this version.
+
+7. Violations and termination
+
+If you violate these terms, Order Project may at its discretion warn you, offer a period to correct the violation or terminate your compiler license, subject to applicable law. No warning or correction period is guaranteed. Order Project may reinstate a terminated license at its discretion. Upon termination, stop using and sharing the compiler and remove copies under your control unless retention is required by law.
+
+Termination does not affect ownership of your programs or the continuing right to use, modify and distribute previously compiled applications and their incorporated support code. Separate licenses and permissions for other materials continue under their own terms.
+
+8. Warranty and liability
+
+The compiler is experimental and provided “as is.” To the maximum extent permitted by applicable law, Order Project disclaims all express, implied and statutory warranties, including merchantability, fitness for a particular purpose, noninfringement, accuracy, compatibility and reliability. You are responsible for testing your programs and verifying compiler output.
+
+To the maximum extent permitted by applicable law, Order Project excludes all liability arising from the compiler or its use or inability to be used, including direct, indirect, incidental, special and consequential loss, loss of data, lost profits and business interruption, even if advised of the possibility. Nothing in these terms excludes liability or limits rights that applicable law does not allow to be excluded or limited.
+
+9. Separate materials
+
+Examples. Anyone may use, copy, modify, sublicense, sell and redistribute the example programs in examples/ and illustrative Order snippets in the guides and website for any purpose, without attribution, royalties or other conditions.
+
+Editor and benchmarks. The VS Code extension uses the MIT License in editor/order/LICENSE.txt. Benchmark code, scripts, probes and fixtures use the MIT License in benchmarks/LICENSE.txt. The compiler remains proprietary.
+
+Measurements. Anyone may use, copy, adapt, analyze, quote, publish and redistribute Order Project benchmark results for any purpose, including commercially, without attribution, royalties or other conditions.
+
+Documentation. Order Project licenses the documentation, including the language specification, Markdown guides and their website text, under Creative Commons Attribution 4.0 International (CC BY 4.0). Credit Order Project, retain supplied notices and source links where reasonably practicable, link to the license and indicate changes. Examples and measurements have the broader permissions above. Full terms: https://creativecommons.org/licenses/by/4.0/legalcode
+
+This documentation license does not cover the compiler, branding, site code or license texts.
+
+Other materials. No further permissions are granted by implication. Third-party tools are separately supplied and licensed by their respective owners.

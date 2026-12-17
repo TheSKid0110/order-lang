@@ -1,0 +1,65 @@
+{
+  "scopeName": "source.order",
+  "name": "Order",
+  "patterns": [
+    {
+      "name": "comment.line.double-slash.order",
+      "match": "//.*$"
+    },
+    {
+      "name": "comment.block.order",
+      "begin": "/\\*",
+      "end": "\\*/"
+    },
+    {
+      "name": "string.quoted.double.order",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.order",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.single.order",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape.order",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "keyword.control.directive.order",
+      "match": "^\\s*#\\s*\\w+"
+    },
+    {
+      "name": "storage.modifier.order",
+      "match": "@\\w+|\\b(?:const|static|extern|private|public|signed|unsigned)\\b"
+    },
+    {
+      "name": "storage.type.order",
+      "match": "\\b(?:int|char|float|double|long|short|bool|void|auto|struct|class|union|enum|template|typedef|namespace)\\b"
+    },
+    {
+      "name": "keyword.control.order",
+      "match": "\\b(?:if|else|for|while|do|switch|case|break|continue|return|default|fallthrough|new|delete|operator|using|static_cast|reinterpret_cast|const_cast|typeof|sizeof|alignof|countof|offsetof)\\b"
+    },
+    {
+      "name": "constant.language.order",
+      "match": "\\b(?:true|false|nullptr|this)\\b"
+    },
+    {
+      "name": "constant.numeric.order",
+      "match": "\\b(?:0[xX][\\da-fA-F]+|0[bB][01]+|0[oO][0-7]+|\\d+(?:\\.\\d*)?(?:[eE][-+]?\\d+)?)[uUlLsSfF]*\\b"
+    },
+    {
+      "name": "entity.name.function.order",
+      "match": "\\b[A-Za-z_]\\w*(?=\\s*\\()"
+    }
+  ]
+}

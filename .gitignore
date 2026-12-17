@@ -1,0 +1,12 @@
+/benchmarks/local-run*/
+*.obj
+*.pdb
+*.lib
+*.log
+*.dll
+*.exp
+*.map
+*.exe
+/build/
+/release/
+*.zip

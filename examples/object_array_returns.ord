@@ -1,0 +1,25 @@
+int copies;
+int destroyed;
+
+struct Element {
+    int value;
+    int* address;
+    Element() { value{42}; address{&value}; }
+    Element(const Element& other) { value{other.value}; address{&value}; copies++; }
+    ~Element() { destroyed++; }
+};
+
+Element[] create(int n) {
+    Element values[n];
+    return values;
+}
+
+int main() {
+    {
+        Element& values[] = create(3);
+        if (sizeof(values) != 36 || values[1].address != &values[1].value) return 1;
+        if (copies != 3 || destroyed != 3) return 2;
+    }
+    return destroyed == 6 ? 0 : 3;
+}
+

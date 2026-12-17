@@ -1,0 +1,26 @@
+int destroyed;
+
+struct Counter {
+    int value;
+    Counter(int n) { value{n}; }
+    ~Counter() { destroyed = destroyed * 10 + value; }
+};
+
+union Storage {
+    Counter first;
+    Counter second;
+    int word;
+};
+
+int main() {
+    Storage data.first{1};
+    data.first.~Counter();
+    if (destroyed != 1) return 1;
+    {
+        data.second{2};
+        if (data.second.value != 2) return 2;
+    }
+    data.word = 42;
+    return destroyed == 12 && sizeof(Storage) == 4 && data.word == 42 ? 0 : 3;
+}
+

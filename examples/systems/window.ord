@@ -1,0 +1,23 @@
+// A self-closing Win32 bar chart. Use a built-in window class.
+extern "ASM"("win64","user32.dll") void* CreateWindowExA(unsigned int ex,const char* cls,const char* title,unsigned int style,int x,int y,int w,int h,void* parent,void* menu,void* instance,void* param);
+extern "ASM"("win64","user32.dll") int DestroyWindow(void* w);
+extern "ASM"("win64","user32.dll") int UpdateWindow(void* w);
+extern "ASM"("win64","user32.dll") void* GetDC(void* w);
+extern "ASM"("win64","user32.dll") int ReleaseDC(void* w,void* dc);
+extern "ASM"("win64","gdi32.dll") int Rectangle(void* dc,int left,int top,int right,int bottom);
+extern "ASM"("win64","gdi32.dll") int TextOutA(void* dc,int x,int y,const char* text,int count);
+extern "ASM"("win64","kernel32.dll") void Sleep(unsigned int ms);
+int main(){
+    void* w=CreateWindowExA(0u,&"STATIC",&"Order 0.10.0 Alpha",0x10c80000u,120,100,415,260,nullptr,nullptr,nullptr,nullptr);
+    if(!w)return 1;
+    UpdateWindow(w);
+    void* dc=GetDC(w);
+    if(!dc){DestroyWindow(w);return 2;}
+    int ok=TextOutA(dc,16,12,&"Squares from 1 to 12",20);
+    for(int i=1;i<=12;++i)
+        if(!Rectangle(dc,30*i-12,200-i*i,30*i+10,201))ok=0;
+    ReleaseDC(w,dc);
+    Sleep(1000u);
+    if(!DestroyWindow(w))return 3;
+    return ok?0:4;
+}
