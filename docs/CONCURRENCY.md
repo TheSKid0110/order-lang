@@ -1,4 +1,4 @@
-# Order 0.10.1 Alpha concurrency
+# Order 0.10.2 Alpha concurrency
 
 The operating system creates and joins threads. The compiler supplies no scheduler, thread pool, locks or reference counting. [The numerical example](../examples/systems/threads.ord) publishes four independent partial sums, uses a shared atomic total and waits for worker termination before its stack parameters expire.
 

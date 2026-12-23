@@ -1,9 +1,9 @@
-Order Compiler License | v0.10.1-alpha
+Order Compiler License | v0.10.2-alpha
 Copyright © 2026 Order Project. All rights reserved except as granted below.
 
 1. Acceptance and scope
 
-Order Project is the pseudonym of the copyright holder and licensor. “You” means the individual or organization accepting these terms. If you act for an organization, you must have authority to accept on its behalf. Read these terms before installing or using the Order 0.10.1 Alpha compiler. By installing or using it, you agree to these terms. If you disagree, do not install or use it.
+Order Project is the pseudonym of the copyright holder and licensor. “You” means the individual or organization accepting these terms. If you act for an organization, you must have authority to accept on its behalf. Read these terms before installing or using the Order 0.10.2 Alpha compiler. By installing or using it, you agree to these terms. If you disagree, do not install or use it.
 
 This license covers the proprietary compiler executable (orderc.exe). The separate permissions in sections 4 and 9 govern output and accompanying materials. They do not require acceptance of the compiler license to exercise independently granted rights. Order Project retains ownership of the compiler. No compiler source rights are granted.
 

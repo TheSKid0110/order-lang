@@ -1,7 +1,7 @@
-extern "ASM"("win64", "bench.dll") int BenchNext(unsigned int* seed);
-extern "ASM"("win64", "bench.dll") unsigned int BenchStart();
-extern "ASM"("win64", "bench.dll") void BenchStop(unsigned int result);
-extern "ASM"("win64", "bench.dll") void BenchMetadata(unsigned int bytes);
-extern "ASM"("win64", "bench.dll") unsigned long StackPointer();
-extern "ASM"("win64", "bench.dll") void SampleStack();
-extern "ASM"("win64", "bench.dll") void Retained(unsigned long bytes);
+extern "bench.dll" int BenchNext(unsigned int* seed);
+extern "bench.dll" unsigned int BenchStart();
+extern "bench.dll" void BenchStop(unsigned int result);
+extern "bench.dll" void BenchMetadata(unsigned int bytes);
+extern "bench.dll" unsigned long StackPointer();
+extern "bench.dll" void SampleStack();
+extern "bench.dll" void Retained(unsigned long bytes);

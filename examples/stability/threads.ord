@@ -1,6 +1,6 @@
-extern "ASM"("win64","kernel32.dll") void* CreateThread(void* security,unsigned long stack,unsigned int(void*)* worker,void* arg,unsigned int flags,unsigned int* id);
-extern "ASM"("win64","kernel32.dll") unsigned int WaitForSingleObject(void* handle,unsigned int timeout);
-extern "ASM"("win64","kernel32.dll") int CloseHandle(void* handle);
+extern "kernel32.dll" void* CreateThread(void* security,unsigned long stack,unsigned int(void*)* worker,void* arg,unsigned int flags,unsigned int* id);
+extern "kernel32.dll" unsigned int WaitForSingleObject(void* handle,unsigned int timeout);
+extern "kernel32.dll" int CloseHandle(void* handle);
 @layout("win64") struct State {
     @atomic long total;
     @atomic int completed;

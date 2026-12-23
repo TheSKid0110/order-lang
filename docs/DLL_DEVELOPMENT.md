@@ -1,7 +1,9 @@
 # Developing an Order DLL
 
+Win64 is the default and only supported ABI. Write extern(win64) before an optional DLL filename to select it explicitly. Use @export extern on a single function definition or a group such as @export extern { int one(){return 1;} int two(){return 2;} }. Exports require non-variadic function bodies and cannot name an import DLL. The previous ASM headers are rejected.
+
 ~~~cpp
-@export extern "ASM"("win64")
+@export extern
 int add(int a,int b){return a+b;}
 ~~~
 

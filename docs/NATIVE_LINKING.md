@@ -39,10 +39,10 @@ Final linking checks expected records against supplied providers and the linker 
 ## Foreign boundary
 
 ~~~cpp
-extern "ASM"("win64") int coefficient;
-extern "ASM"("win64") int add(int a,int b);
-extern "ASM"("win64","foreign.dll") double blend(int tag,...);
-extern "ASM"("win64","foreign.dll") int shared_data;
+extern int coefficient;
+extern int add(int a,int b);
+extern "foreign.dll" double blend(int tag,...);
+extern "foreign.dll" int shared_data;
 ~~~
 
 Supply the object or archive containing a raw symbol as a link input. Raw names resolve through linker aliases, which also permit C names that coincide with MASM opcodes. Raw declarations force inclusion of the corresponding symbol. Supply C linkage from C++ counterparts. A DLL declaration instead resolves by its exact export name through an import address slot. An imported data access reads the slot before accessing storage. Avoid ambiguous same-name imports from different DLLs.
@@ -51,7 +51,7 @@ The driver uses /NODEFAULTLIB. Missing external runtime symbols produce linker d
 
 Win64 uses RCX, RDX, R8 and R9 or the XMM register at the corresponding argument position. The caller supplies 32 bytes of home space and eight-byte stack slots after position four with 16-byte call alignment. Integer and pointer results use RAX, Boolean results use AL and floating results use XMM0. Order long is 64 bits, so model a Windows LONG or BOOL as int. Order bool occupies one byte.
 
-Apply @layout("win64") recursively to by-value records and unions. Primitive, enum, ordinary pointer, compatible nested and nonempty fixed-array fields are supported. References, atomic fields, empty fields and methods are rejected. Sizes 1, 2, 4 and 8 travel as integer bits. Other records travel by aligned temporary address and use a hidden destination in argument position one for returns. An aggregate callback signature in an extern "ASM" declaration selects Win64 recursively for its by-value record operands and result. A native function address retains that convention through auto inference. An ordinary Order function with aggregate operands cannot substitute for that callback. A variadic declaration needs at least one fixed argument. Trailing float becomes double and narrower integers become int. Floating arguments in the first four positions also enter the integer register for variadic calls. Variadic definitions and addresses of variadic functions are unsupported. Do not cast an incompatible callback to bypass the signature checks.
+Apply @layout("win64") recursively to by-value records and unions. Primitive, enum, ordinary pointer, compatible nested and nonempty fixed-array fields are supported. References, atomic fields, empty fields and methods are rejected. Sizes 1, 2, 4 and 8 travel as integer bits. Other records travel by aligned temporary address and use a hidden destination in argument position one for returns. An aggregate callback signature in a native declaration selects Win64 recursively for its by-value record operands and result. A native function address retains that convention through auto inference. An ordinary Order function with aggregate operands cannot substitute for that callback. A variadic declaration needs at least one fixed argument. Trailing float becomes double and narrower integers become int. Floating arguments in the first four positions also enter the integer register for variadic calls. Variadic definitions and addresses of variadic functions are unsupported. Do not cast an incompatible callback to bypass the signature checks.
 
 ## Direct assembly
 
@@ -74,21 +74,23 @@ Specify the option once, on the final executable link. The lowercase names above
 
 ## Grouped foreign declarations
 
+Win64 is the default and only supported ABI. Write extern(win64) before an optional DLL filename to select it explicitly. Use @export extern on a single function definition or a group such as @export extern { int one(){return 1;} int two(){return 2;} }. Exports require non-variadic function bodies and cannot name an import DLL. The previous ASM headers are rejected.
+
 An external header may precede one declaration or a nonempty braced sequence of semicolon-terminated function prototypes and global variable declarations. Each member inherits the linkage, calling convention and optional DLL exactly as if the header were repeated. Braces add no scope. For example, call ui::UpdateWindow(hwnd) from outside the namespace. Without a filename, supply the COFF definitions at link time.
 
 ~~~cpp
 namespace ui {
-    extern "ASM"("win64", "user32.dll") {
+    extern "user32.dll" {
         int ShowWindow(void* hwnd, int command);
         int DestroyWindow(void* hwnd);
         int UpdateWindow(void* hwnd);
     }
 }
 
-extern "ASM"("win64") {
+extern {
     int coefficient;
     int add(int a, int b);
 }
 ~~~
 
-The usual Win64 restrictions apply. A variadic prototype needs a named fixed argument, for example double blend(int tag, ...). Overload selection happens in Order. Every overload of a foreign name still targets the same unmangled symbol, so callers must ensure ABI compatibility. Use separate native wrapper names for distinct exports. Keep each import name associated with one DLL. Function bodies, data initializers, nested blocks and declarations with their own linkage are invalid inside a group.
+The usual Win64 restrictions apply. A variadic prototype needs a named fixed argument, for example double blend(int tag, ...). Overload selection happens in Order. Every overload of a foreign name still targets the same unmangled symbol, so callers must ensure ABI compatibility. Use separate native wrapper names for distinct exports. Keep each import name associated with one DLL. Import groups reject function bodies, data initializers, nested blocks and declarations with their own linkage.

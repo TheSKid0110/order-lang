@@ -1,15 +1,15 @@
-extern "ASM"("win64","ws2_32.dll") int WSAStartup(unsigned short version,void* data);
-extern "ASM"("win64","ws2_32.dll") int WSACleanup();
-extern "ASM"("win64","ws2_32.dll") unsigned long socket(int af,int kind,int protocol);
-extern "ASM"("win64","ws2_32.dll") int connect(unsigned long s,void* addr,int len);
-extern "ASM"("win64","ws2_32.dll") int closesocket(unsigned long s);
-extern "ASM"("win64","ws2_32.dll") int send(unsigned long s,const char* buf,int len,int flags);
-extern "ASM"("win64","ws2_32.dll") int recv(unsigned long s,char* buf,int len,int flags);
-extern "ASM"("win64","ws2_32.dll") unsigned short htons(unsigned short port);
+extern "ws2_32.dll" int WSAStartup(unsigned short version,void* data);
+extern "ws2_32.dll" int WSACleanup();
+extern "ws2_32.dll" unsigned long socket(int af,int kind,int protocol);
+extern "ws2_32.dll" int connect(unsigned long s,void* addr,int len);
+extern "ws2_32.dll" int closesocket(unsigned long s);
+extern "ws2_32.dll" int send(unsigned long s,const char* buf,int len,int flags);
+extern "ws2_32.dll" int recv(unsigned long s,char* buf,int len,int flags);
+extern "ws2_32.dll" unsigned short htons(unsigned short port);
 @layout("win64") struct Endpoint {unsigned short family;unsigned short port;unsigned int address;long pad;};
-extern "ASM"("win64","ws2_32.dll") int bind(unsigned long s,void* address,int length);
-extern "ASM"("win64","ws2_32.dll") int listen(unsigned long s,int backlog);
-extern "ASM"("win64","ws2_32.dll") unsigned long accept(unsigned long s,void* address,void* length);
+extern "ws2_32.dll" int bind(unsigned long s,void* address,int length);
+extern "ws2_32.dll" int listen(unsigned long s,int backlog);
+extern "ws2_32.dll" unsigned long accept(unsigned long s,void* address,void* length);
 int main(){
     long data[64];
     if(WSAStartup(514,&data))return 1;

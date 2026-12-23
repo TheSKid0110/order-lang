@@ -27,8 +27,8 @@ function Test-Program([string]$file,[int]$expected=0,[int]$subsystem=3){
 Push-Location $work
 try{
     Write-Host "Test files retained in $work"
-    if((Get-FileHash $cc -Algorithm SHA256).Hash -ne '46C79A9234151A0B2C5AAD76B269FC5DD6D4099E55CAA29346F8112900590513'){throw 'Unexpected compiler digest'}
-    if((& $cc --version) -ne 'orderc 0.10.1 Alpha' -or $LASTEXITCODE){throw 'Unexpected compiler version'}
+    if((Get-FileHash $cc -Algorithm SHA256).Hash -ne 'BE0EE5998562FADD2FCAA433057F8A136EE825739DAA2718A2E961595A76894E'){throw 'Unexpected compiler digest'}
+    if((& $cc --version) -ne 'orderc 0.10.2 Alpha' -or $LASTEXITCODE){throw 'Unexpected compiler version'}
     Invoke-Checked $cc --help
     if(!$env:ORDERC_TOOLS -and !$env:VCToolsInstallDir){
         $finder=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -46,7 +46,7 @@ try{
     Write-Host 'PASS assembler and linker discovery'
     Invoke-Checked $cc "$examples\first.ord" -o basic.exe
     Test-Program basic.exe
-    Set-Content gui.ord 'extern "ASM"("win64","kernel32.dll"){void* GetConsoleWindow();unsigned int GetConsoleCP();} int main(){return GetConsoleWindow()==nullptr && GetConsoleCP()==0u ? 73 : 1;}' -Encoding ascii
+    Set-Content gui.ord 'extern "kernel32.dll"{void* GetConsoleWindow();unsigned int GetConsoleCP();} int main(){return GetConsoleWindow()==nullptr && GetConsoleCP()==0u ? 73 : 1;}' -Encoding ascii
     Invoke-Checked $cc gui.ord --subsystem windows -o gui.exe
     Test-Program gui.exe 73 2
     Invoke-Checked $cc "$examples\arrays.ord" -o arrays.exe
@@ -65,9 +65,9 @@ try{
     if(!$SkipEditor -and $code){
         $ext=Join-Path $work 'extensions'
         New-Item -ItemType Directory $ext|Out-Null
-        Copy-Item "$PSScriptRoot\editor\order" "$ext\order-local.order-language-0.10.1" -Recurse
+        Copy-Item "$PSScriptRoot\editor\order" "$ext\order-local.order-language-0.10.2" -Recurse
         $list=& $code.Source --user-data-dir "$work\profile" --extensions-dir $ext --list-extensions --show-versions
-        if($LASTEXITCODE -or $list -notcontains 'order-local.order-language@0.10.1'){throw 'Extension discovery failed'}
+        if($LASTEXITCODE -or $list -notcontains 'order-local.order-language@0.10.2'){throw 'Extension discovery failed'}
         Write-Host 'PASS VS Code isolated extension discovery'
     }else{Write-Host 'SKIP VS Code discovery (disabled or code.cmd absent)'}
     Write-Host 'PASS compiler smoke tests'

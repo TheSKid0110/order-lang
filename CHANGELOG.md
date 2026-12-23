@@ -1,3 +1,7 @@
+# v0.10.2-alpha
+
+Breaking change. Replace the old ASM linkage header with `extern` for COFF or `extern "file.dll"` for a DLL. Use `@export extern` for definitions. Both single declarations and blocks accept an optional unquoted `(win64)` immediately after `extern`. Win64 is the default and the only supported ABI. The old headers and bare export attributes are rejected. Rebuild all units. Record layout annotations and binary calling conventions are unchanged.
+
 # v0.10.1-alpha
 
 Choose the Windows GUI subsystem with --subsystem windows and keep int main(). Console remains the default. Group Win64 function and data imports under one external header in global or namespace scope.

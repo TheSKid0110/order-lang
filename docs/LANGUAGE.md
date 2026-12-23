@@ -1,6 +1,6 @@
-# Order 0.10.1 Alpha language specification
+# Order 0.10.2 Alpha language specification
 
-This document describes the implemented 0.10.1 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
+This document describes the implemented 0.10.2 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
 
 ## Types, literals, and conversions
 
@@ -171,7 +171,7 @@ A pointer retains an ordinary address and carries its interpretation separately.
 
 ## Native boundaries
 
-An application uses `int main()`. Named DLL exports use `extern "ASM"("win64", "name.dll")`. The native boundary accepts primitive values, raw pointers, compatible callbacks and restricted fixed-layout records. Foreign variadic calls perform Win64 promotions only on trailing arguments. Foreign array, reference and runtime-dependent representations remain unsupported. Inheritance, exceptions, and library facilities remain deferred. See [limitations](../KNOWN_LIMITATIONS.md).
+An application uses `int main()`. Named DLL imports use `extern "name.dll"`. The native boundary accepts primitive values, raw pointers, compatible callbacks and restricted fixed-layout records. Foreign variadic calls perform Win64 promotions only on trailing arguments. Foreign array, reference and runtime-dependent representations remain unsupported. Inheritance, exceptions, and library facilities remain deferred. See [limitations](../KNOWN_LIMITATIONS.md).
 
 
 
@@ -194,7 +194,7 @@ A discriminator indexes that ordered set starting at zero. For scalar-only alter
 The -O0, -O1, and -O2 compiler options affect implementation choices. Semantic checking, instantiation, integer overflow and conversion rules, cleanup and reference lifetimes apply at every level. The backend may reuse dead storage, omit unobservable computation, and forward directly into a compatible result destination when that preserves the language-visible behavior of a defined program. The compiler's stack and register layout is implementation-specific.
 
 
-## Compilation units and storage in 0.10.1 Alpha
+## Compilation units and storage in 0.10.2 Alpha
 
 A declared non-template member can be defined in the enclosing namespace using the owner name and `::`. Constructor and destructor definitions omit a return type. An uninitialized static field declaration in unit mode denotes external storage. Provide a single matching qualified definition for a shared field. Initialized in-class static fields share an address, initialization and destruction in each linked image. Template specializations have distinct storage. Separate executables and DLLs each have their own identity. Use an exported accessor when sharing across images. Program startup visits selected linked units in contribution order. Normal exit reverses that order. An archive member is not selected merely because it contains a global initializer.
 
@@ -202,7 +202,7 @@ The Win64 boundary permits recursively compatible records and unions with fixed 
 
 Each input is preprocessed and type-checked independently. An included file contributes declarations in its inclusion context. File extensions do not change header semantics. A free function with a known representation can be declared with a trailing semicolon. An external global declaration uses `extern T name;`. A definition in the same unit must agree with the declaration. Top-level `static` gives a definition private linkage. Name lookup and overloading remain lexical within each translation unit.
 
-Order calls use the private ABI. A DLL import supplies a DLL name in the Win64 declaration. A declaration without a DLL filename denotes a foreign COFF symbol. A definition with `@export extern "ASM"("win64")` exposes a C-compatible DLL name. The [native linking rules](NATIVE_LINKING.md) specify layout restrictions, return transport, variadic promotion and initialization order.
+Order calls use the private ABI. A DLL import supplies a DLL name in the Win64 declaration. A declaration without a DLL filename denotes a foreign COFF symbol. A definition with `@export extern` exposes a C-compatible DLL name. The [native linking rules](NATIVE_LINKING.md) specify layout restrictions, return transport, variadic promotion and initialization order.
 
 The [concurrency specification](CONCURRENCY.md) defines integer, Boolean and pointer atomic storage, qualified references, memory orders, intrinsics and the restrictions on conflicting accesses. An ordinary assignment with an atomic read on the right remains two accesses. The [assembly subset](NATIVE_LINKING.md#direct-assembly) admits a single literal instruction at each compiler barrier. Neither facility introduces a scheduler or a library.
 
@@ -223,21 +223,23 @@ Specify the option once, on the final executable link. The lowercase names above
 
 ## Grouped foreign declarations
 
+Win64 is the default and only supported ABI. Write extern(win64) before an optional DLL filename to select it explicitly. Use @export extern on a single function definition or a group such as @export extern { int one(){return 1;} int two(){return 2;} }. Exports require non-variadic function bodies and cannot name an import DLL. The previous ASM headers are rejected.
+
 An external header may precede one declaration or a nonempty braced sequence of semicolon-terminated function prototypes and global variable declarations. Each member inherits the linkage, calling convention and optional DLL exactly as if the header were repeated. Braces add no scope. For example, call ui::UpdateWindow(hwnd) from outside the namespace. Without a filename, supply the COFF definitions at link time.
 
 ~~~cpp
 namespace ui {
-    extern "ASM"("win64", "user32.dll") {
+    extern "user32.dll" {
         int ShowWindow(void* hwnd, int command);
         int DestroyWindow(void* hwnd);
         int UpdateWindow(void* hwnd);
     }
 }
 
-extern "ASM"("win64") {
+extern {
     int coefficient;
     int add(int a, int b);
 }
 ~~~
 
-The usual Win64 restrictions apply. A variadic prototype needs a named fixed argument, for example double blend(int tag, ...). Overload selection happens in Order. Every overload of a foreign name still targets the same unmangled symbol, so callers must ensure ABI compatibility. Use separate native wrapper names for distinct exports. Keep each import name associated with one DLL. Function bodies, data initializers, nested blocks and declarations with their own linkage are invalid inside a group.
+The usual Win64 restrictions apply. A variadic prototype needs a named fixed argument, for example double blend(int tag, ...). Overload selection happens in Order. Every overload of a foreign name still targets the same unmangled symbol, so callers must ensure ABI compatibility. Use separate native wrapper names for distinct exports. Keep each import name associated with one DLL. Import groups reject function bodies, data initializers, nested blocks and declarations with their own linkage.

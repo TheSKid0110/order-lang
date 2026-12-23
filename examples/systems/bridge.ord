@@ -1,7 +1,7 @@
 @layout("win64") struct Pair { int a; int b; };
 @layout("win64") struct Vector { double x; double y; double z; };
 int bias=7;
-@export extern "ASM"("win64") int add(int a,int b){return a+b;}
-@export extern "ASM"("win64") int apply(int(int)* fn,int x){return (*fn)(x)+bias;}
-@export extern "ASM"("win64") Pair flip(Pair p){return Pair{p.b,p.a};}
-@export extern "ASM"("win64") Vector scale(Vector v,double k){return Vector{v.x*k,v.y*k,v.z*k};}
+@export extern int add(int a,int b){return a+b;}
+@export extern int apply(int(int)* fn,int x){return (*fn)(x)+bias;}
+@export extern Pair flip(Pair p){return Pair{p.b,p.a};}
+@export extern Vector scale(Vector v,double k){return Vector{v.x*k,v.y*k,v.z*k};}
