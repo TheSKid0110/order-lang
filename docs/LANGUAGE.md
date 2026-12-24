@@ -1,6 +1,6 @@
-# Order 0.10.2 Alpha language specification
+# Order 0.10.3 Alpha language specification
 
-This document describes the implemented 0.10.2 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
+This document describes the implemented 0.10.3 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
 
 ## Types, literals, and conversions
 
@@ -43,6 +43,22 @@ References use `T&`. An initialized reference aliases a compatible existing obje
 - C-style casts cover the supported explicit numerical, pointer, and lvalue reference conversions. Pointer-to-integer casts keep the destination's low bits. Whole-array representation casts remain unresolved.
 
 ## Arrays
+
+### Owning a temporary array
+
+Returned arrays now stay alive for the scope of their owning reference. Recompile callers that use returned arrays. Directly binding a stored reference to an element or row of an unnamed temporary now fails at compile time. Bind the complete result first, or copy the value.
+
+~~~cpp
+auto& matrix = grid(2, 3);
+auto& row = matrix[1];       // borrows the named matrix
+row[2]++;
+int copy[] = grid(2, 3)[1];  // independent row
+int cell = grid(2, 3)[1][2]; // independent element
+~~~
+
+This rule applies to typed and inferred references, including const references and reference members, for fixed and runtime arrays of any rank. Immediate reads and copies remain valid through the full expression. Raw pointers and escaped references remain unsafe.
+
+### Array storage and extents
 
 Arrays are values and never decay implicitly. Local extents use the enclosing scope and are evaluated once in declaration order. Constant extents use fixed stack storage. Runtime arrays use automatic stack storage. The compiler captures each runtime extent at construction. Mutating a variable used to calculate an extent leaves the constructed shape unchanged. Array element storage contains only contiguous elements. Extents are separate compiler-managed integer values. Extent zero is valid. A known negative extent is an error. Runtime negative extents, size overflow, and accesses outside valid source storage have undefined behavior.
 
@@ -194,7 +210,7 @@ A discriminator indexes that ordered set starting at zero. For scalar-only alter
 The -O0, -O1, and -O2 compiler options affect implementation choices. Semantic checking, instantiation, integer overflow and conversion rules, cleanup and reference lifetimes apply at every level. The backend may reuse dead storage, omit unobservable computation, and forward directly into a compatible result destination when that preserves the language-visible behavior of a defined program. The compiler's stack and register layout is implementation-specific.
 
 
-## Compilation units and storage in 0.10.2 Alpha
+## Compilation units and storage in 0.10.3 Alpha
 
 A declared non-template member can be defined in the enclosing namespace using the owner name and `::`. Constructor and destructor definitions omit a return type. An uninitialized static field declaration in unit mode denotes external storage. Provide a single matching qualified definition for a shared field. Initialized in-class static fields share an address, initialization and destruction in each linked image. Template specializations have distinct storage. Separate executables and DLLs each have their own identity. Use an exported accessor when sharing across images. Program startup visits selected linked units in contribution order. Normal exit reverses that order. An archive member is not selected merely because it contains a global initializer.
 

@@ -26,7 +26,7 @@ int main(){
 #if VERIFY_GUI
     if(GetConsoleWindow()!=nullptr || GetConsoleCP()!=0u)return 5;
 #endif
-    void* w=CreateWindowExA(0u,&"STATIC",&"Order 0.10.2 Alpha",0x10c80000u,120,100,415,260,nullptr,nullptr,nullptr,nullptr);
+    void* w=CreateWindowExA(0u,&"STATIC",&"Order 0.10.3 Alpha",0x10c80000u,120,100,415,260,nullptr,nullptr,nullptr,nullptr);
     if(!w)return 1;
     UpdateWindow(w);
     void* dc=GetDC(w);

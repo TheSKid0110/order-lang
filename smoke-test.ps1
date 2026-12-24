@@ -27,8 +27,8 @@ function Test-Program([string]$file,[int]$expected=0,[int]$subsystem=3){
 Push-Location $work
 try{
     Write-Host "Test files retained in $work"
-    if((Get-FileHash $cc -Algorithm SHA256).Hash -ne 'BE0EE5998562FADD2FCAA433057F8A136EE825739DAA2718A2E961595A76894E'){throw 'Unexpected compiler digest'}
-    if((& $cc --version) -ne 'orderc 0.10.2 Alpha' -or $LASTEXITCODE){throw 'Unexpected compiler version'}
+    if((Get-FileHash $cc -Algorithm SHA256).Hash -ne 'DDC8B2F103160768690F8AD67B8BCD4C43B9F46A352E94FAD9F0114D5F49EE1E'){throw 'Unexpected compiler digest'}
+    if((& $cc --version) -ne 'orderc 0.10.3 Alpha' -or $LASTEXITCODE){throw 'Unexpected compiler version'}
     Invoke-Checked $cc --help
     if(!$env:ORDERC_TOOLS -and !$env:VCToolsInstallDir){
         $finder=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -51,6 +51,9 @@ try{
     Test-Program gui.exe 73 2
     Invoke-Checked $cc "$examples\arrays.ord" -o arrays.exe
     Test-Program arrays.exe 42
+    Set-Content ownership.ord 'int[][] grid(int n,int m){int a[n][m]{};a[1][2]=42;return a;} int main(){auto& matrix=grid(2,3);auto& row=matrix[1];int copy[]=row;row[2]++;return copy[2]==42?matrix[1][2]:1;}' -Encoding ascii
+    Invoke-Checked $cc ownership.ord -o ownership.exe
+    Test-Program ownership.exe 43
     Invoke-Checked $cc -c "$examples\alpha\provider.ord" -o provider.obj
     Invoke-Checked $cc -c --use provider.obj "$examples\alpha\consumer.ord" -o consumer.obj
     Invoke-Checked $cc consumer.obj provider.obj -o units.exe
@@ -65,9 +68,9 @@ try{
     if(!$SkipEditor -and $code){
         $ext=Join-Path $work 'extensions'
         New-Item -ItemType Directory $ext|Out-Null
-        Copy-Item "$PSScriptRoot\editor\order" "$ext\order-local.order-language-0.10.2" -Recurse
+        Copy-Item "$PSScriptRoot\editor\order" "$ext\order-local.order-language-0.10.3" -Recurse
         $list=& $code.Source --user-data-dir "$work\profile" --extensions-dir $ext --list-extensions --show-versions
-        if($LASTEXITCODE -or $list -notcontains 'order-local.order-language@0.10.2'){throw 'Extension discovery failed'}
+        if($LASTEXITCODE -or $list -notcontains 'order-local.order-language@0.10.3'){throw 'Extension discovery failed'}
         Write-Host 'PASS VS Code isolated extension discovery'
     }else{Write-Host 'SKIP VS Code discovery (disabled or code.cmd absent)'}
     Write-Host 'PASS compiler smoke tests'

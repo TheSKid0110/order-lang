@@ -8,7 +8,7 @@ extern "gdi32.dll" int Rectangle(void* dc,int left,int top,int right,int bottom)
 extern "gdi32.dll" int TextOutA(void* dc,int x,int y,const char* text,int count);
 extern "kernel32.dll" void Sleep(unsigned int ms);
 int main(){
-    void* w=CreateWindowExA(0u,&"STATIC",&"Order 0.10.2 Alpha",0x10c80000u,120,100,415,260,nullptr,nullptr,nullptr,nullptr);
+    void* w=CreateWindowExA(0u,&"STATIC",&"Order 0.10.3 Alpha",0x10c80000u,120,100,415,260,nullptr,nullptr,nullptr,nullptr);
     if(!w)return 1;
     UpdateWindow(w);
     void* dc=GetDC(w);
