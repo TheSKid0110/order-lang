@@ -1,3 +1,11 @@
+# v0.10.4-alpha
+
+Windows x64 objects built with `-c` no longer acquire an unused `__imp_ExitProcess` symbol. This also applies to objects that define `main`. Console and GUI startup still call `ExitProcess` after global cleanup. Explicit calls continue to import it.
+
+The compiler selects heap imports by the operations it emits, even if another DLL is declared first. Unused DLL declarations retain their linkage checks without creating unresolved import slots.
+
+Recompile older objects and rebuild static libraries to remove stale dependencies. No new flags, language changes or ABI changes. See [Windows dependencies](docs/NATIVE_LINKING.md#windows-dependencies).
+
 # v0.10.3-alpha
 
 Returned arrays now stay alive for the scope of their owning reference. Recompile callers that use returned arrays. Directly binding a stored reference to an element or row of an unnamed temporary now fails at compile time. Bind the complete result first, or copy the value.

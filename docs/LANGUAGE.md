@@ -1,6 +1,6 @@
-# Order 0.10.3 Alpha language specification
+# Order 0.10.4 Alpha language specification
 
-This document describes the implemented 0.10.3 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
+This document describes the implemented 0.10.4 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
 
 ## Types, literals, and conversions
 
@@ -210,7 +210,9 @@ A discriminator indexes that ordered set starting at zero. For scalar-only alter
 The -O0, -O1, and -O2 compiler options affect implementation choices. Semantic checking, instantiation, integer overflow and conversion rules, cleanup and reference lifetimes apply at every level. The backend may reuse dead storage, omit unobservable computation, and forward directly into a compatible result destination when that preserves the language-visible behavior of a defined program. The compiler's stack and register layout is implementation-specific.
 
 
-## Compilation units and storage in 0.10.3 Alpha
+## Compilation units and storage in 0.10.4 Alpha
+
+Executable startup supplies the process exit call. Compiling a unit that defines main does not itself require ExitProcess. Explicit foreign calls and operations that use the Windows heap retain their required imports.
 
 A declared non-template member can be defined in the enclosing namespace using the owner name and `::`. Constructor and destructor definitions omit a return type. An uninitialized static field declaration in unit mode denotes external storage. Provide a single matching qualified definition for a shared field. Initialized in-class static fields share an address, initialization and destruction in each linked image. Template specializations have distinct storage. Separate executables and DLLs each have their own identity. Use an exported accessor when sharing across images. Program startup visits selected linked units in contribution order. Normal exit reverses that order. An archive member is not selected merely because it contains a global initializer.
 

@@ -12,6 +12,21 @@ build\orderc examples\systems\main.ord build\utilities.lib -o build\app.exe
 
 The default object path is the source basename with .obj in the current directory. Use distinct output names for same-basename inputs. The output directory must exist. Use lowercase extensions. Both direct objects and Microsoft-format static libraries can participate in the same link. For a single source without separate inputs, the original compiler path still diagnoses a missing main before assembly.
 
+## Windows dependencies
+
+An object built with `-c` contains no executable startup, even when it defines `int main()`. A computation-only unit can link without Windows import libraries. Static archives preserve their members' dependencies. Executable startup imports `kernel32.dll!ExitProcess` for both subsystems. DLL startup does not require it. An explicit call to that function still needs the import in the calling unit.
+
+To inspect an object and a linked image in an x64 Native Tools prompt, run
+
+~~~bat
+dumpbin /symbols /relocations build\math.obj
+dumpbin /imports build\direct.exe
+~~~
+
+Look for undefined `__imp_` slots and their relocations. The example math unit needs none. The executable uses `ExitProcess`. Recompile older objects and rebuild their archives to remove any stale undefined import.
+
+Allocation uses GetProcessHeap and HeapAlloc. Release uses GetProcessHeap and HeapFree. Resize also needs HeapReAlloc and retains HeapAlloc for null pointers. Unused DLL declarations still participate in provider checks without forcing an import slot.
+
 ## Unit contract
 
 Include declarations through #include and a shared header. Use explicit parameter names. Overloads resolve in the caller before code generation. Use matching declarations, layouts and passing modes across units. Keep inline methods and templates in shared headers. Use static for private definitions. Rebuild all inputs after upgrading.
