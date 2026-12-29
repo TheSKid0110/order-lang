@@ -27,8 +27,8 @@ function Test-Program([string]$file,[int]$expected=0,[int]$subsystem=3){
 Push-Location $work
 try{
     Write-Host "Test files retained in $work"
-    if((Get-FileHash $cc -Algorithm SHA256).Hash -ne '0D2F4511AF7239DEBB38D68A60B58A8622EF3D0B70B7F2B3CF5E93CB6AC79427'){throw 'Unexpected compiler digest'}
-    if((& $cc --version) -ne 'orderc 0.10.4 Alpha' -or $LASTEXITCODE){throw 'Unexpected compiler version'}
+    if((Get-FileHash $cc -Algorithm SHA256).Hash -ne 'BAAB5A7BEAA04A82B3903127A19AD1129B8AD89F1E8BF602E4B1AC641FD1DD13'){throw 'Unexpected compiler digest'}
+    if((& $cc --version) -ne 'orderc 0.10.5 Alpha' -or $LASTEXITCODE){throw 'Unexpected compiler version'}
     Invoke-Checked $cc --help
     if(!$env:ORDERC_TOOLS -and !$env:VCToolsInstallDir){
         $finder=Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -68,9 +68,9 @@ try{
     if(!$SkipEditor -and $code){
         $ext=Join-Path $work 'extensions'
         New-Item -ItemType Directory $ext|Out-Null
-        Copy-Item "$PSScriptRoot\editor\order" "$ext\order-local.order-language-0.10.4" -Recurse
+        Copy-Item "$PSScriptRoot\editor\order" "$ext\order-local.order-language-0.10.5" -Recurse
         $list=& $code.Source --user-data-dir "$work\profile" --extensions-dir $ext --list-extensions --show-versions
-        if($LASTEXITCODE -or $list -notcontains 'order-local.order-language@0.10.4'){throw 'Extension discovery failed'}
+        if($LASTEXITCODE -or $list -notcontains 'order-local.order-language@0.10.5'){throw 'Extension discovery failed'}
         Write-Host 'PASS VS Code isolated extension discovery'
     }else{Write-Host 'SKIP VS Code discovery (disabled or code.cmd absent)'}
     Write-Host 'PASS compiler smoke tests'

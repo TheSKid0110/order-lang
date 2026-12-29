@@ -14,6 +14,21 @@ The default object path is the source basename with .obj in the current director
 
 ## Windows dependencies
 
+At `-O2`, the compiler emits only the helpers required by the unit. A copy can still require both the short and large copy routines. Eligible leaf functions use no stack frame. Large allocations still probe stack pages.
+
+Before linking, Order checks every object and every member of each archive for initialization and destruction records. Unused members can therefore keep startup code. Unknown inputs and linker directives keep both walks. When neither walk is required, the executable entry reserves 40 bytes for aligned calls, calls main and passes its result directly to ExitProcess. The empty ORD section disappears. A DLL with no global work simply returns success.
+
+To inspect the difference, save `int main() { return 42; }` in `tiny.ord` and run these commands in an x64 Native Tools prompt.
+
+~~~bat
+build\orderc -O2 -c tiny.ord -o build\tiny.obj
+build\orderc -O2 build\tiny.obj -o build\tiny.exe
+dumpbin /disasm /headers build\tiny.obj
+dumpbin /disasm /headers /unwindinfo /imports build\tiny.exe
+~~~
+
+The function takes six bytes and the entry code takes 17 bytes. LINK may add alignment padding. The entry has an unwind record and imports ExitProcess.
+
 An object built with `-c` contains no executable startup, even when it defines `int main()`. A computation-only unit can link without Windows import libraries. Static archives preserve their members' dependencies. Executable startup imports `kernel32.dll!ExitProcess` for both subsystems. DLL startup does not require it. An explicit call to that function still needs the import in the calling unit.
 
 To inspect an object and a linked image in an x64 Native Tools prompt, run

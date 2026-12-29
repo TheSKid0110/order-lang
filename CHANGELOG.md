@@ -1,3 +1,9 @@
+# v0.10.5-alpha
+
+Rebuild objects and static libraries with `-O2` (the default) to get smaller native code. Order now omits unused helpers, skips stack frames for eligible leaf functions and removes unnecessary startup loops. Existing 0.10.4 objects remain compatible. No language or ABI changes.
+
+In a separate build of `int main() { return 42; }`, the function, helpers and startup went from 420 to 23 bytes before padding. Console and GUI executables still exit through `ExitProcess`. Unknown link inputs keep full initialization and destruction support. [Inspect the generated code](docs/NATIVE_LINKING.md#windows-dependencies).
+
 # v0.10.4-alpha
 
 Windows x64 objects built with `-c` no longer acquire an unused `__imp_ExitProcess` symbol. This also applies to objects that define `main`. Console and GUI startup still call `ExitProcess` after global cleanup. Explicit calls continue to import it.
