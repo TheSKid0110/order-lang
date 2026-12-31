@@ -25,20 +25,26 @@ Get-Content .\Order-v0.10.7-alpha-windows-x64.zip.sha256
 
 Extract to a writable folder. Install Visual Studio Build Tools with the MSVC v143 x64/x86 build tools component. Microsoft supplies the required ml64.exe and link.exe separately. Open the x64 Native Tools Command Prompt and change to the extracted folder. Alternatively set ORDERC_TOOLS to the full Hostx64\x64 directory containing both installed tools. Keep their supporting files in place. Compiling ordinary Order programs does not invoke cl.exe or require SDK libraries.
 
-~~~bat
-build\orderc --version
-build\orderc --help
-build\orderc examples\first.ord -o build\first.exe
-build\first.exe
-echo %ERRORLEVEL%
-~~~
-
-This program returns zero. It prints nothing.
+Create a file named hello.ord in that folder:
 
 ~~~cpp
-int plus(int a,int b){return a+b;}
-int main(){return plus(20,22)-42;}
+extern "msvcrt.dll" int puts(const char* text);
+
+int main() {
+    puts(&"Hello from Order");
+    return 0;
+}
 ~~~
+
+Then compile and run it:
+
+~~~bat
+build\orderc --version
+build\orderc hello.ord -o hello.exe
+hello.exe
+~~~
+
+The last line you see is `Hello from Order`. Order has no print function of its own, so this borrows `puts` from msvcrt.dll, which is part of Windows. The `&` is there because text is an array, and arrays do not turn into pointers by themselves. Run build\orderc --help for all options.
 
 Use -O0 for debugging, -O1 for basic optimization and -O2 for the default optimized build. Use -g for debug information, -I for includes and -D for macros. The listing command works without external tools.
 
@@ -53,6 +59,7 @@ Check ORDERC_TOOLS if discovery fails. Create output folders first. Rebuild all 
 
 ## Guides
 
+- [C++ vs Order](https://theskid0110.github.io/order-lang/cpp_vs_order.html), side by side with tested code
 - [Language reference](docs/LANGUAGE.md) and [worked examples](examples/README.md)
 - [Objects, static libraries and Win64 calls](docs/NATIVE_LINKING.md) and [DLLs](docs/DLL_DEVELOPMENT.md)
 - [Threads and atomics](docs/CONCURRENCY.md), [debugging](docs/DEBUGGING.md) and [VS Code](editor/order/README.md)
