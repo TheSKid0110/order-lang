@@ -1,3 +1,24 @@
+# v0.10.10-alpha
+
+Structs are faster at `-O1` and `-O2`. Your code stays the same, and so do its results.
+
+~~~cpp
+struct Quad { int a; int b; int c; int d; };
+
+Quad make(int a, int b) {
+    Quad q{a, b, 0, 0};
+    for (int i = 0; i < 4; ++i) { q.c += a ^ i; q.d = q.d * 33 + q.c; }
+    return q;
+}
+~~~
+
+* `Quad q = make(1, 2);` builds the result directly in `q` instead of copying it there. This applies to structs without their own copy constructor or destructor. A type with its own copy constructor still runs it.
+* At `-O2`, the fields of a small struct variable can stay in registers. The struct has up to 8 number fields, and your code does not take its address or pass it to another function.
+* The benchmark script works with current compilers again. It had failed since 0.10.4.
+* The ZIP includes the Mandelbrot example and the README pictures.
+
+Programs written for 0.10.9 need no changes.
+
 # v0.10.9-alpha
 
 Breaking change. Operators inside a type now name both sides, and `this` is the object itself.

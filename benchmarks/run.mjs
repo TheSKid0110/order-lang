@@ -66,7 +66,7 @@ const environment = {
     affinity:'logical processor 2 when available, otherwise least significant allowed affinity bit',
     trials,warmups
 };
-if (environment.order!=='orderc 0.10.9 Alpha')
+if (environment.order!=='orderc 0.10.10 Alpha')
     throw new Error('Unexpected Order version for selected comparison');
 write(join(output,'environment.json'),JSON.stringify(environment,null,2));
 
@@ -123,8 +123,8 @@ function configuration(workload, [compiler,level,flag], probe, control = '') {
         write(join(dir,'mapped.asm'),listing.replace(/^(ord\$fn_\d+ PROC) PRIVATE FRAME$/gm,'$1 PUBLIC FRAME'));
         invoke(tool('ml64'),['/nologo','/c','/Foprogram.obj','mapped.asm'],dir);
         const importBuild = ['kernel32','bench'].map((dll,index)=>{
-            const block=listing.match(new RegExp('^; Imports from '+dll+'\\.dll\\r?\\n((?:EXTERN[^\\r\\n]+\\r?\\n)+)','m'))?.[1] ?? '';
-            const exports=[...block.matchAll(/EXTERN __imp_(\w+):/g)].map(match=>match[1]);
+            const block=listing.match(new RegExp('^; Imports from '+dll+'\\.dll\\r?\\n((?:EXTERN(?:DEF)?[^\\r\\n]+\\r?\\n)+)','m'))?.[1] ?? '';
+            const exports=[...block.matchAll(/EXTERN(?:DEF)? __imp_(\w+):/g)].map(match=>match[1]);
             if (!exports.length) return null;
             const stem='import'+index;
             write(join(dir,stem+'.def'),'LIBRARY "'+dll+'.dll"\n');
