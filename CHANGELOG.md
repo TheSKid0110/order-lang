@@ -1,3 +1,31 @@
+# v0.10.9-alpha
+
+Breaking change. Operators inside a type now name both sides, and `this` is the object itself.
+
+~~~cpp
+struct Money {
+    int cents;
+    void operator+=(Money& left, const Money& right) { left.cents += right.cents; }
+    bool operator==(const Money& left, const Money& right) { return left.cents == right.cents; }
+    bool operator<(const Money& left, const Money& right) { return left.cents < right.cents; }
+    Money& add(int cents) { this.cents += cents; return this; }
+};
+~~~
+
+* An assignment operator with the result type `void` gives back its left side.
+* `!=` follows from `==`, and `>`, `<=` and `>=` follow from `<`. An operator you write yourself is used instead.
+* The type can be on the right only, as in `string operator+(const char* left, const string& right)`.
+* Operators can be templates, as in `template<T> bool operator==(const Money& left, const T& right)`. Before, they compiled but were never used.
+* An error inside a template also shows the line that used it.
+
+To update a program:
+
+* Name the left side of every operator inside a type, and remove the `const` after it. Operators outside a type stay as they are.
+* Replace `this->x` with `this.x` and `*this` with `this`. Where you need the address, write `&this`.
+* Check `operator-`, `operator+`, `operator*` and `operator&` with one parameter inside a type. One parameter now means one operand, as in `-a`.
+
+The compiler reports the old forms and shows what to write. Rebuild all files that use operators inside a type. Generated code for programs that need no edits is unchanged.
+
 # v0.10.8-alpha
 
 Separately compiled files can now include the same public functions and global variables.

@@ -1,6 +1,6 @@
-# Order 0.10.8 Alpha language specification
+# Order 0.10.9 Alpha language specification
 
-This document describes the implemented 0.10.8 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
+This document describes the implemented 0.10.9 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
 
 ## Types, literals, and conversions
 
@@ -107,9 +107,43 @@ A by-value return uses caller-provided payload storage. Returning a brace tempor
 
 Automatic objects and owning references are destroyed in reverse construction order, before leaving a scope or reclaiming its runtime array storage. A destructor body runs before its owned fields are destroyed in reverse declaration order. Elements are destroyed in reverse order. Borrowed references and raw pointers have no destruction effect on their targets. An explicit `x.~T()` leaves storage and aliases in place and cancels identifiable automatic cleanup for that lifetime. A named local can be reconstructed in the same storage.
 
-Methods use `x.member`, `ptr->member`, implicit field lookup, and `this`. A `const` method receives a pointer to a const object. Static functions have no receiver. Static fields and namespace globals use program storage addressed by a native symbol. Initialization runs before `main` and object destruction runs in reverse order after it.
+Methods use `x.member`, `ptr->member`, implicit field lookup, and `this`. In a `const` method the object is const. Static functions have no receiver. Static fields and namespace globals use program storage addressed by a native symbol. Initialization runs before `main` and object destruction runs in reverse order after it.
 
-Functions, methods, constructors, and operators resolve overloads at compile time. Exact types have the lowest conversion cost, followed by reference qualification and supported conversions. A candidate must be at least as good in every argument and better in at least one to dominate another candidate. An undominated tie is ambiguous. Underlying parameter types alone determine whether changing value/reference passing would create an invalid duplicate signature. Return type alone does not distinguish overloads. Member `operator=` and ordinary member or free arithmetic, bitwise, comparison, subscript and increment/decrement overloads require an object operand. Address-of, short-circuit operators, and native introspection remain built in. Binary operator AND is independent of unary address-of.
+Functions, methods, constructors, and operators resolve overloads at compile time. Exact types have the lowest conversion cost, followed by reference qualification and supported conversions. A candidate must be at least as good in every argument and better in at least one to dominate another candidate. An undominated tie is ambiguous. Underlying parameter types alone determine whether changing value/reference passing would create an invalid duplicate signature. Return type alone does not distinguish overloads. `operator=` inside its type and ordinary arithmetic, bitwise, comparison, subscript and increment/decrement overloads require an object operand. Address-of, short-circuit operators, and native introspection remain built in. Binary operator AND is independent of unary address-of.
+
+### Operators and this
+
+An operator names every operand, inside a type and outside it. Inside a type it can use the private members of all operands of that type.
+
+~~~cpp
+struct Money {
+private:
+    int cents;
+public:
+    Money(int n) { cents = n; }
+    void operator+=(Money& left, const Money& right) { left.cents += right.cents; }
+    bool operator==(const Money& left, const Money& right) { return left.cents == right.cents; }
+    bool operator<(const Money& left, const Money& right) { return left.cents < right.cents; }
+};
+~~~
+
+`operator=` must be inside its type. The left operand of an assignment operator is a reference it can change. With the result type `void`, the expression gives back the left operand, so `(a += b) += c` changes `a` twice. `!=` follows from `==`, and `>`, `<=` and `>=` follow from `<`, unless the type has its own. The `==` or `<` they follow from must return `bool`, except for `>`. Postfix `++` and `--` take an unused `int` as second operand.
+
+Operators can be templates, inside a type and outside it.
+
+~~~cpp
+struct Meters {
+    double value;
+    bool operator==(const Meters& left, const Meters& right) { return left.value == right.value; }
+    template<T> bool operator==(const Meters& left, const T& right) { return left.value == (double)right; }
+};
+~~~
+
+An operator that fits its operands as written wins over a template. Adding `const` and passing an array of any size still count as fitting. A template wins over an operator that needs a conversion. A template `operator=` is never used to assign an object of the same type.
+
+In a method, constructor or destructor `this` is the object itself. Write `this.value` or `return this`. Its address is `&this`. Operators and static functions have no `this`.
+
+An array reference can be written `const int[]& items` or `const int (&items)[]`. Both mean the same.
 
 ## Unions, enumerations, and lexical names
 
@@ -210,7 +244,7 @@ A discriminator indexes that ordered set starting at zero. For scalar-only alter
 The -O0, -O1, and -O2 compiler options affect implementation choices. Semantic checking, instantiation, integer overflow and conversion rules, cleanup and reference lifetimes apply at every level. The backend may reuse dead storage, omit unobservable computation, and forward directly into a compatible result destination when that preserves the language-visible behavior of a defined program. The compiler's stack and register layout is implementation-specific.
 
 
-## Compilation units and storage in 0.10.8 Alpha
+## Compilation units and storage in 0.10.9 Alpha
 
 Executable startup supplies the process exit call. Compiling a unit that defines main does not itself require ExitProcess. Explicit foreign calls and operations that use the Windows heap retain their required imports.
 
