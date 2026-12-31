@@ -1,6 +1,6 @@
 ![Order: write it how you think about it. A language like C and C++, made to fix their shortcomings.](images/banner.png)
 
-[**Download for Windows**](https://github.com/TheSKid0110/order-lang/releases/tag/v0.10.10-alpha) · [Website](https://theskid0110.github.io/order-lang/) · [C++ vs Order](https://theskid0110.github.io/order-lang/cpp_vs_order.html) · [Language reference](docs/LANGUAGE.md) · [Changelog](CHANGELOG.md)
+[**Download for Windows**](https://github.com/TheSKid0110/order-lang/releases/tag/v0.10.11-alpha) · [Website](https://theskid0110.github.io/order-lang/) · [C++ vs Order](https://theskid0110.github.io/order-lang/cpp_vs_order.html) · [Language reference](docs/LANGUAGE.md) · [Changelog](CHANGELOG.md)
 
 Order keeps the syntax, the pointers and the direct control of C and C++. Arrays, `switch`, files and function results work the way they look.
 
@@ -37,7 +37,7 @@ This window comes from [one short Order file](examples/mandelbrot.ord). The fini
 ## Get started
 
 1. Install [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/) with the MSVC v143 x64/x86 build tools. Order uses Microsoft's assembler and linker from it.
-2. Download the Windows x64 ZIP from [the latest release](https://github.com/TheSKid0110/order-lang/releases/tag/v0.10.10-alpha) and extract it to a folder you can write to.
+2. Download the Windows x64 ZIP from [the latest release](https://github.com/TheSKid0110/order-lang/releases/tag/v0.10.11-alpha) and extract it to a folder you can write to.
 3. Open the **x64 Native Tools Command Prompt** and go to that folder.
 4. Create a file named `hello.ord`:
 
@@ -69,8 +69,8 @@ Order has no print function of its own, so this borrows `puts` from msvcrt.dll, 
 Compare the full hash with the checksum file before extracting:
 
 ~~~powershell
-Get-FileHash .\Order-v0.10.10-alpha-windows-x64.zip -Algorithm SHA256
-Get-Content .\Order-v0.10.10-alpha-windows-x64.zip.sha256
+Get-FileHash .\Order-v0.10.11-alpha-windows-x64.zip -Algorithm SHA256
+Get-Content .\Order-v0.10.11-alpha-windows-x64.zip.sha256
 ~~~
 
 Use `-O0` for debugging, `-O1` for basic optimization and `-O2` for the default optimized build. Use `-g` for debug information, `-I` for includes and `-D` for macros. Run `build\orderc --help` for all options.
@@ -86,9 +86,9 @@ If the compiler cannot find the Microsoft tools, set `ORDERC_TOOLS` to the full 
 
 </details>
 
-## Upgrading to 0.10.10
+## Upgrading to 0.10.11
 
-Programs written for 0.10.9 need no changes. If you come from 0.10.8 or older, operators inside a type now name both sides, and `this` is the object itself, so write `this.x` instead of `this->x`. The compiler shows what to change. Rebuild all files when you change versions. See the [changelog](CHANGELOG.md).
+Programs written for 0.10.9 or later need no changes. If you come from 0.10.8 or older, operators inside a type now name both sides, and `this` is the object itself, so write `this.x` instead of `this->x`. The compiler shows what to change. Rebuild all files when you change versions. See the [changelog](CHANGELOG.md).
 
 ## Guides
 

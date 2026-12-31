@@ -1,3 +1,27 @@
+# v0.10.11-alpha
+
+You can loop over the elements of an array, and the compiler warns about three common mistakes.
+
+~~~cpp
+int sum(int a[]) {
+    int total{0};
+    for (int x : a) total += x;
+    return total;
+}
+
+int a[3] = {1, 2, 3};
+for (int& x : a) x *= 2; // a is now {2, 4, 6}
+~~~
+
+* `int x` copies each element and `int& x` is the element itself. This works inside functions, with sizes known only at run time, and row by row with `for (int& row[] : table)`.
+* The loop needs an array. A pointer is an error, because it does not know how many elements it has. Use `for (int x : *p)` with an array pointer.
+* `int x; return x;` warns that `x` is used before it has a value. A variable that is set on only some paths does not warn.
+* `if (x = 2)` warns that the condition sets `x`. Write `==` to compare, or `if ((x = next()))` to set it.
+* `x / 0` warns when both sides are integers, and so do `%`, `/=` and `%=`.
+* The benchmark results are measured with 0.10.10.
+
+Programs written for 0.10.10 need no changes. A program with one of these mistakes still compiles.
+
 # v0.10.10-alpha
 
 Structs are faster at `-O1` and `-O2`. Your code stays the same, and so do its results.
