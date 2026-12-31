@@ -1,3 +1,23 @@
+# v0.10.13-alpha
+
+Values can be written directly when you create something.
+
+~~~cpp
+string name = "Ada";
+list<int> numbers{1, 2, 3};
+list<string> names = {"Ada", "Bob"};
+
+for (int x : {1, 2, 3}) print(x);
+~~~
+
+* `T x = value;` converts to an object the same way `T x{value};` does. This includes array elements and field defaults. Arguments, returned values and later assignments still need the type written.
+* When no constructor takes the values in braces one by one, they fill an array for a constructor that takes one. Any type with such a constructor works.
+* `for (T x : {...})` goes over values in braces.
+* Errors and warnings name template types as you write them, such as `list<int>`.
+* The [library](https://github.com/TheSKid0110/order-lang-library) types `string` and `list` work this way without changes.
+
+Programs written for 0.10.12 need no changes.
+
 # v0.10.12-alpha
 
 Your own types can be used in the short loop, and `countof` works on them.

@@ -1,6 +1,6 @@
-# Order 0.10.12 Alpha language specification
+# Order 0.10.13 Alpha language specification
 
-This document describes the implemented 0.10.12 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
+This document describes the implemented 0.10.13 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
 
 ## Types, literals, and conversions
 
@@ -33,7 +33,7 @@ The compiler warns when the whole condition of `if`, `while`, `do-while` or `for
 
 The compiler warns when a local number, enumeration or pointer is read before any assignment can have reached it. A variable set on only some paths does not warn, and neither does one whose address or reference is taken. Reading an unset variable remains undefined.
 
-`for (T x : a) body` runs once for each element of the array `a`, in index order. It means `for (unsigned long i = 0; i < countof(a); ++i) { T x = a[i]; body }` with an index that source code cannot name, so `T x` copies or converts the element, `T& x` refers to it, and `auto` takes its type. Rows of a multidimensional array are elements, as in `for (int& row[] : table)`. `a` can be any array expression. It is evaluated once, and an array returned by a function lives until the loop ends. Pointers are errors. An object can stand in for the array when its type has `operator countof` and `operator[]`. The index then has the result type of `operator countof`, which runs before every step, as in the written-out loop. `for (int x : *p)` walks the array an array pointer designates.
+`for (T x : a) body` runs once for each element of the array `a`, in index order. It means `for (unsigned long i = 0; i < countof(a); ++i) { T x = a[i]; body }` with an index that source code cannot name, so `T x` copies or converts the element, `T& x` refers to it, and `auto` takes its type. Rows of a multidimensional array are elements, as in `for (int& row[] : table)`. `a` can be any array expression, or values in braces as in `for (int x : {1, 2, 3})`. Those fill an array of `T`, and `auto` takes the type of the first value. It is evaluated once, and an array returned by a function lives until the loop ends. Pointers are errors. An object can stand in for the array when its type has `operator countof` and `operator[]`. The index then has the result type of `operator countof`, which runs before every step, as in the written-out loop. `for (int x : *p)` walks the array an array pointer designates.
 
 `sizeof` returns `unsigned long` and rejects `void`. Fixed storage sizes come from the type. A runtime array operand uses its already established extent values. A subscript into a rectangular array does not need to run to discover a row's size.
 
@@ -105,7 +105,11 @@ struct Sample {
 
 The compiler collects direct constructor-body member initializers and executes them once in declaration order before ordinary statements. An explicit initializer overrides a field default. A nested object invokes default construction when omitted. Omitted primitives in a user constructor or ordinary unbraced default initialization retain uninitialized storage unless they have defaults. Omitted fields in brace aggregate initialization receive their defaults or value initialization. Required references and const fields must have an initialization path. An ordinary assignment does not initialize them.
 
-`T x{...}` is direct initialization, `T x = expression` copies, and `T& x = expression` binds. A borrow stores an address, and an owning reference can use the temporary's storage directly. A member's borrow-versus-own classification must agree across construction paths. Each borrowed member takes an eight-byte address on x64. Each owning member takes exactly the owned representation. Member copying replicates a borrow and independently copies an owned value. Member assignment writes through the existing reference, preserving its binding. Pointer members copy their addresses. Custom copy constructors and assignment operators override memberwise behavior when selected. Implicit assignment is unavailable when a required field is const or unassignable.
+`T x{...}` is direct initialization, `T x = expression` copies, and `T& x = expression` binds. When the expression of `T x = expression` has another type and `T` is an object type with constructors, the value constructs `x` as `T x{expression}` would, so `string s = "text";` works. The same holds for array elements and field defaults. Arguments, returned values and later assignments do not construct objects this way, so write the type there.
+
+When no constructor takes the values in braces one by one, they fill an array for a constructor whose only parameter is an array by value or const reference, as in `list<int> a{1, 2, 3};`. Constructors that take the values one by one always come first. An array whose element type matches every value is preferred, and several equal choices are an error. The array lives until the full expression ends. A single value after `=` never becomes an array.
+
+A borrow stores an address, and an owning reference can use the temporary's storage directly. A member's borrow-versus-own classification must agree across construction paths. Each borrowed member takes an eight-byte address on x64. Each owning member takes exactly the owned representation. Member copying replicates a borrow and independently copies an owned value. Member assignment writes through the existing reference, preserving its binding. Pointer members copy their addresses. Custom copy constructors and assignment operators override memberwise behavior when selected. Implicit assignment is unavailable when a required field is const or unassignable.
 
 A by-value return uses caller-provided payload storage. Returning a brace temporary or forwarding an object value call can construct directly in the payload. A local lvalue return copies. Copy initialization from a returned temporary preserves the copy constructor effect and destroys the temporary. Reference binding to a returned temporary directly owns that result and runs its destructor at the end of the owning scope. A reference return transfers an address without extending the referent's lifetime.
 
@@ -263,7 +267,7 @@ A discriminator indexes that ordered set starting at zero. For scalar-only alter
 The -O0, -O1, and -O2 compiler options affect implementation choices. Semantic checking, instantiation, integer overflow and conversion rules, cleanup and reference lifetimes apply at every level. The backend may reuse dead storage, omit unobservable computation, and forward directly into a compatible result destination when that preserves the language-visible behavior of a defined program. The compiler's stack and register layout is implementation-specific.
 
 
-## Compilation units and storage in 0.10.12 Alpha
+## Compilation units and storage in 0.10.13 Alpha
 
 Executable startup supplies the process exit call. Compiling a unit that defines main does not itself require ExitProcess. Explicit foreign calls and operations that use the Windows heap retain their required imports.
 
