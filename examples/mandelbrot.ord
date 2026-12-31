@@ -1,0 +1,65 @@
+// Draws the Mandelbrot set in a window, using only functions built into Windows.
+extern "user32.dll" {
+    void* CreateWindowExA(unsigned int extra, const char* kind, const char* title, unsigned int style,
+        int x, int y, int width, int height, void* parent, void* menu, void* program, void* data);
+    int IsWindow(void* window);
+    int PeekMessageA(void* message, void* window, unsigned int first, unsigned int last, unsigned int remove);
+    long DispatchMessageA(const void* message);
+    void* GetDC(void* window);
+    int ReleaseDC(void* window, void* dc);
+}
+extern "gdi32.dll" int SetDIBitsToDevice(void* dc, int x, int y, unsigned int width, unsigned int height,
+    int from_x, int from_y, unsigned int first, unsigned int lines, const void* pixels, const void* info, unsigned int colors);
+extern "kernel32.dll" void Sleep(unsigned int milliseconds);
+
+// How the pixels are stored. This is what Windows expects.
+struct Picture {
+    int size = 40;
+    int width;
+    int height;
+    short planes = 1;
+    short bits = 32;
+    int rest[6];
+};
+
+int color(double x, double y) {
+    double a = 0.0;
+    double b = 0.0;
+    int steps = 0;
+    while (a * a + b * b < 4.0 && steps < 200) {
+        double next = a * a - b * b + x;
+        b = 2.0 * a * b + y;
+        a = next;
+        ++steps;
+    }
+    if (steps == 200) return 0x101312;
+    int light = steps * 9;
+    if (light > 255) light = 255;
+    int red = 16 + light * 168 / 255;
+    int green = 19 + light * 222 / 255;
+    int blue = 18 + light * 89 / 255;
+    return red * 65536 + green * 256 + blue;
+}
+
+int main() {
+    int pixels[400][640];
+    for (int row = 0; row < 400; ++row)
+        for (int column = 0; column < 640; ++column)
+            pixels[row][column] = color((double)(column - 430) / 200.0, (double)(row - 200) / 170.0);
+
+    void* window = CreateWindowExA(0u, &"STATIC", &"Made with Order", 0x10C80000u, 200, 120, 656, 439,
+        nullptr, nullptr, nullptr, nullptr);
+    Picture picture{};
+    picture.width = 640;
+    picture.height = -400;   // negative: the first row is at the top
+
+    long message[6];
+    while (IsWindow(window) != 0) {
+        while (PeekMessageA(&message, nullptr, 0u, 0u, 1u) != 0) DispatchMessageA(&message);
+        void* dc = GetDC(window);
+        SetDIBitsToDevice(dc, 0, 0, 640u, 400u, 0, 0, 0u, 400u, &pixels, &picture, 0u);
+        ReleaseDC(window, dc);
+        Sleep(30u);
+    }
+    return 0;
+}

@@ -20,5 +20,8 @@ Expect 42. The function taking an array by value changes its own copy. The refer
 | Runtime typing | [Alternatives](runtime_types.ord), [lifetimes](runtime_lifetimes.ord) |
 | Separate units | [Provider](alpha/provider.ord), [consumer](alpha/consumer.ord), [commands](../docs/NATIVE_LINKING.md) |
 | Native integration | [DLL](systems/bridge.ord), [client](systems/consume.ord), [threads](systems/threads.ord) |
+| Windows | [Mandelbrot window](mandelbrot.ord) |
+
+Build the Mandelbrot window with `build\orderc examples\mandelbrot.ord --subsystem windows -o build\mandelbrot.exe`.
 
 Build DLLs with -dll and place them beside their consumers. Files containing only providers require -c or a linked main. Network and window demonstrations use operating system resources. Run the stability server before its matching client. The systems TCP sample expects a separate loopback echo service.
