@@ -2,13 +2,13 @@
 
 Benchmark code is [MIT licensed](LICENSE.txt). Measurements may be reused without attribution.
 
-The published measurements are from Order 0.10.0. They have not been updated for 0.10.10.
+The published measurements are from Order 0.10.10.
 
-The geometric mean of Order -O2 execution time divided by MSVC /O2 time was **1.372×** on one Windows x64 host across 35 matched workloads. Lower is faster. Order took about 37.2% longer by this measure. Six matched workloads had lower Order medians. This result does not predict performance on another machine or application.
+The geometric mean of Order -O2 execution time divided by MSVC /O2 time was **1.325×** on one Windows x64 host across 35 matched workloads. Lower is faster. Order took about 32.5% longer by this measure. Six matched workloads had lower Order medians. This result does not predict performance on another machine or application.
 
-The host used an Intel Core i5-11400H, Windows build 10.0.26300.10251 and MSVC 19.44.35227. Measurements used rotating execution order, QueryPerformanceCounter, four warm-ups and 32 timed trials per configuration. Each workload contributes one equally weighted ratio of medians. Five additional representation comparisons are excluded from the headline. Some verification jobs ran concurrently. The timed alpha build preceded final changes. All 120 linked Order code sections were independently rebuilt with the release binary and matched the timed SHA-256 hashes.
+The host used an Intel Core i5-11400H, Windows build 10.0.26300.10251 and MSVC 19.44.35227. Measurements used rotating execution order, QueryPerformanceCounter, four warm-ups and 32 timed trials per configuration. Each workload contributes one equally weighted ratio of medians. Five additional representation comparisons are excluded from the headline. The timed compiler is the released 0.10.10 binary. The host was an ordinary desktop, not an isolated machine.
 
-[Trials](results/trials.csv) and [summary](results/summary.csv) contain Order and MSVC rows for 40 workloads at three levels. The original run included another compiler version. Those rows are excluded, so execution-order numbers have gaps. The published comparison retains the original observations. Running just two compilers changes scheduling.
+[Trials](results/trials.csv) and [summary](results/summary.csv) contain Order and MSVC rows for 40 workloads at three levels. They come from one complete run of the command below.
 
 ## Recalculate and rerun
 
