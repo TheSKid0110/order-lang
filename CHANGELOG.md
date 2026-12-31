@@ -1,3 +1,25 @@
+# v0.10.12-alpha
+
+Your own types can be used in the short loop, and `countof` works on them.
+
+~~~cpp
+struct Scores {
+    int v[10];
+    int used;
+    int& operator[](Scores& scores, long i) { return scores.v[i]; }
+    long operator countof(const Scores& scores) { return scores.used; }
+};
+
+for (int& x : scores) x += 1;
+~~~
+
+* A type joins in when it has `operator[]` and the new `operator countof`. Nothing changes for other types.
+* `operator countof` takes the object and returns any integer type. `countof(scores)` gives that result.
+* The loop asks for the count before every step, so removing elements inside it does not run past the end.
+* The [library](https://github.com/TheSKid0110/order-lang-library) uses this for `list` and `string`.
+
+Programs written for 0.10.11 need no changes.
+
 # v0.10.11-alpha
 
 You can loop over the elements of an array, and the compiler warns about three common mistakes.

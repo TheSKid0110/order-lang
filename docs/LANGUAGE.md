@@ -1,6 +1,6 @@
-# Order 0.10.11 Alpha language specification
+# Order 0.10.12 Alpha language specification
 
-This document describes the implemented 0.10.11 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
+This document describes the implemented 0.10.12 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
 
 ## Types, literals, and conversions
 
@@ -33,7 +33,7 @@ The compiler warns when the whole condition of `if`, `while`, `do-while` or `for
 
 The compiler warns when a local number, enumeration or pointer is read before any assignment can have reached it. A variable set on only some paths does not warn, and neither does one whose address or reference is taken. Reading an unset variable remains undefined.
 
-`for (T x : a) body` runs once for each element of the array `a`, in index order. It means `for (unsigned long i = 0; i < countof(a); ++i) { T x = a[i]; body }` with an index that source code cannot name, so `T x` copies or converts the element, `T& x` refers to it, and `auto` takes its type. Rows of a multidimensional array are elements, as in `for (int& row[] : table)`. `a` can be any array expression. It is evaluated once, and an array returned by a function lives until the loop ends. Pointers and class objects are errors. `for (int x : *p)` walks the array an array pointer designates.
+`for (T x : a) body` runs once for each element of the array `a`, in index order. It means `for (unsigned long i = 0; i < countof(a); ++i) { T x = a[i]; body }` with an index that source code cannot name, so `T x` copies or converts the element, `T& x` refers to it, and `auto` takes its type. Rows of a multidimensional array are elements, as in `for (int& row[] : table)`. `a` can be any array expression. It is evaluated once, and an array returned by a function lives until the loop ends. Pointers are errors. An object can stand in for the array when its type has `operator countof` and `operator[]`. The index then has the result type of `operator countof`, which runs before every step, as in the written-out loop. `for (int x : *p)` walks the array an array pointer designates.
 
 `sizeof` returns `unsigned long` and rejects `void`. Fixed storage sizes come from the type. A runtime array operand uses its already established extent values. A subscript into a rectangular array does not need to run to discover a row's size.
 
@@ -135,6 +135,19 @@ public:
 
 `operator=` must be inside its type. The left operand of an assignment operator is a reference it can change. With the result type `void`, the expression gives back the left operand, so `(a += b) += c` changes `a` twice. `!=` follows from `==`, and `>`, `<=` and `>=` follow from `<`, unless the type has its own. The `==` or `<` they follow from must return `bool`, except for `>`. Postfix `++` and `--` take an unused `int` as second operand.
 
+`operator countof` takes one operand and returns an integer. It makes `countof(object)` work, and together with `operator[]` it lets a loop go over the object's elements.
+
+~~~cpp
+struct Scores {
+    int v[10];
+    int used;
+    int& operator[](Scores& scores, long i) { return scores.v[i]; }
+    long operator countof(const Scores& scores) { return scores.used; }
+};
+
+for (int& x : scores) x += 1;
+~~~
+
 Operators can be templates, inside a type and outside it.
 
 ~~~cpp
@@ -205,7 +218,7 @@ Aggregate templates produce concrete layouts. Dependent applications instantiate
 
 A final `T... args` parameter is a same-type parameter sequence. A final `auto... args` deduces each parameter independently. `args[i]` requires a valid compile-time index and `args...` expands into individual call arguments. `for (auto& item : args)` expands to scoped iterations with ordinary cleanup, break, and continue. The sequence itself is outside the object type system.
 
-`countof(array)` returns the immediate dimension as `unsigned long`. Runtime arrays use their captured extents. `countof(args)` is constant per specialization. Obtain an array pointer's count through `countof(*p)`.
+`countof(array)` returns the immediate dimension as `unsigned long`. Runtime arrays use their captured extents. `countof(args)` is constant per specialization. Obtain an array pointer's count through `countof(*p)`. For an object, `countof(object)` calls its `operator countof`.
 
 `int(int, int)*` is an eight-byte address of code with a concrete signature. Take a function's address with `&name` and call a pointer with `(*pointer)(...)`. A concrete expected signature can resolve an overloaded address. Function code has no object size, and arithmetic on a pointer directly to code is invalid. A signature that exposes private Order metadata, references, or aggregate calling conventions cannot be passed as an ordinary native callback.
 
@@ -250,7 +263,7 @@ A discriminator indexes that ordered set starting at zero. For scalar-only alter
 The -O0, -O1, and -O2 compiler options affect implementation choices. Semantic checking, instantiation, integer overflow and conversion rules, cleanup and reference lifetimes apply at every level. The backend may reuse dead storage, omit unobservable computation, and forward directly into a compatible result destination when that preserves the language-visible behavior of a defined program. The compiler's stack and register layout is implementation-specific.
 
 
-## Compilation units and storage in 0.10.11 Alpha
+## Compilation units and storage in 0.10.12 Alpha
 
 Executable startup supplies the process exit call. Compiling a unit that defines main does not itself require ExitProcess. Explicit foreign calls and operations that use the Windows heap retain their required imports.
 
