@@ -44,7 +44,7 @@ Allocation uses GetProcessHeap and HeapAlloc. Release uses GetProcessHeap and He
 
 ## Unit contract
 
-Include declarations through #include and a shared header. Use explicit parameter names. Overloads resolve in the caller before code generation. Use matching declarations, layouts and passing modes across units. Keep inline methods and templates in shared headers. Use static for private definitions. Rebuild all inputs after upgrading.
+Include declarations through #include and a shared header. Use explicit parameter names. Overloads resolve in the caller before code generation. Use matching declarations, layouts and passing modes across units. Keep inline methods and templates in shared headers. Use `private` for definitions that stay in their file. Rebuild all inputs after upgrading.
 
 Use a shared declaration for runtime arrays, array references and array pointers. Runtime value results use private stack transfer in unit mode, including explicit dependent sizes. Parameter shapes travel in separate slots. Parameter names in dependent expressions are normalized by position. Use identical expressions across declarations. See [return contracts](LANGUAGE.md#separate-runtime-results).
 

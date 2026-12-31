@@ -1,3 +1,35 @@
+# v0.10.7-alpha
+
+`private` now keeps a declaration inside its own file. It replaces `static` outside a type.
+
+~~~cpp
+// list.ord
+private struct Node { int value; };
+private int next(int n) { return n + 1; }
+Node make(int v) { return Node{next(v)}; }
+
+// main.ord
+#include "list.ord"
+struct Node { char a; char b; };   // no clash with the private Node
+int main() {
+    auto n = make(6);
+    return n.value - 7;
+}
+~~~
+
+Write `private` first on a function, global, struct, class, union, enum, typedef or template. Only the file that declares the item can name it, even when another file includes that file.
+
+* Two files can each have a private item with the same name. A public item in another file can reuse the name too. The private one is used in its own file and the public one everywhere else.
+* Public functions and templates still reach the private items beside them, and can return or accept private types. Hold such a value with `auto`.
+* Each compilation unit gets its own copy of a private item, including the static fields of a private type.
+* Using a private item from another file is an error that names the file and line of its declaration.
+
+Breaking change. `static` on a function or global outside a type is now an error. Replace it with `private`. A file that used a `static` item from a header it includes can no longer name it. Make the item public, or define it in one source file and declare it in the header. `static` inside a type is unchanged.
+
+Macros are not file-private. Namespaces, `main` and `extern` declarations cannot be private.
+
+There are no ABI or command-line changes. Existing 0.10.6 objects and libraries remain compatible, and generated code for unchanged programs is identical.
+
 # v0.10.6-alpha
 
 The compiler now warns when mixed-type arithmetic loses information. The left operand selects the calculation type, so a floating right operand can lose its fraction and a wider integer can lose its high bits. Comparisons and compound assignments are checked too.

@@ -1,6 +1,6 @@
-# Order 0.10.6 Alpha language specification
+# Order 0.10.7 Alpha language specification
 
-This document describes the implemented 0.10.6 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
+This document describes the implemented 0.10.7 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
 
 ## Types, literals, and conversions
 
@@ -196,7 +196,7 @@ An application uses `int main()`. Named DLL imports use `extern "name.dll"`. The
 An ordinary free function can use either inferred or explicit return information. In the [two-unit example](../examples/alpha/shared.ordh), `auto choose(bool flag);` imports the provider's complete ordered result set before the caller is lowered. Compile the provider first. See [link commands](NATIVE_LINKING.md#inferred-returns).
 
 ~~~cpp
-static auto choices(bool b){ if(b)return 10; return 3.14; }
+private auto choices(bool b){ if(b)return 10; return 3.14; }
 typeof(choices(false)) getValue(bool condition);
 auto getValue(bool b){ if(b)return 42; return 2.5; }
 ~~~
@@ -210,7 +210,7 @@ A discriminator indexes that ordered set starting at zero. For scalar-only alter
 The -O0, -O1, and -O2 compiler options affect implementation choices. Semantic checking, instantiation, integer overflow and conversion rules, cleanup and reference lifetimes apply at every level. The backend may reuse dead storage, omit unobservable computation, and forward directly into a compatible result destination when that preserves the language-visible behavior of a defined program. The compiler's stack and register layout is implementation-specific.
 
 
-## Compilation units and storage in 0.10.6 Alpha
+## Compilation units and storage in 0.10.7 Alpha
 
 Executable startup supplies the process exit call. Compiling a unit that defines main does not itself require ExitProcess. Explicit foreign calls and operations that use the Windows heap retain their required imports.
 
@@ -218,7 +218,22 @@ A declared non-template member can be defined in the enclosing namespace using t
 
 The Win64 boundary permits recursively compatible records and unions with fixed nonempty arrays, enum fields, scalars and ordinary pointers. An aggregate callback in a foreign signature uses Win64 argument and return transport. Private Order calls keep the Order convention. Never pass a function address with a different convention through a raw cast.
 
-Each input is preprocessed and type-checked independently. An included file contributes declarations in its inclusion context. File extensions do not change header semantics. A free function with a known representation can be declared with a trailing semicolon. An external global declaration uses `extern T name;`. A definition in the same unit must agree with the declaration. Top-level `static` gives a definition private linkage. Name lookup and overloading remain lexical within each translation unit.
+Each input is preprocessed and type-checked independently. An included file contributes declarations in its inclusion context. File extensions do not change header semantics. A free function with a known representation can be declared with a trailing semicolon. An external global declaration uses `extern T name;`. A definition in the same unit must agree with the declaration. Top-level `private` limits a function, global, type or template to the file that declares it, as described in [private items](#private-items). Name lookup and overloading remain lexical within each translation unit.
+
+### Private items
+
+Write `private` first on a function, global, struct, class, union, enum, typedef or template in global or namespace scope to keep it in its own file.
+
+~~~cpp
+// math.ord
+private struct Range { int low; int high; };
+private int helper() { return 1; }
+int add(int a, int b) { return a + b + helper(); }
+~~~
+
+A file that includes `math.ord` can call `add` but naming `helper` is an error. That file can declare its own private `helper`. A public template still reaches the private items beside it when another file instantiates it. The rule follows the file where the name is spelled, so a macro that names a private item works only in the file that declares it. A private item also has private linkage: each compilation unit that includes the file gets its own copy. One file cannot declare a private and a public item with the same name (or the same signature, for functions). A public item in another file does not conflict: the private one is used in its own file and the public one everywhere else.
+
+Two files can each have a private type with the same name. They are different types. A public function can return or accept a private type. Another file can hold such a value with `auto` and use its public members, but cannot name the type. Members and static fields of a private type are separate in each compilation unit. Write `private` before `@layout`. Namespaces, `main` and `extern` declarations cannot be private. At file level `static` is an error. Inside a type `static` keeps its meaning and `private:` still starts a section.
 
 Order calls use the private ABI. A DLL import supplies a DLL name in the Win64 declaration. A declaration without a DLL filename denotes a foreign COFF symbol. A definition with `@export extern` exposes a C-compatible DLL name. The [native linking rules](NATIVE_LINKING.md) specify layout restrictions, return transport, variadic promotion and initialization order.
 
