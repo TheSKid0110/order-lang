@@ -1,6 +1,6 @@
-# Order 0.10.7 Alpha language specification
+# Order 0.10.8 Alpha language specification
 
-This document describes the implemented 0.10.7 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
+This document describes the implemented 0.10.8 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
 
 ## Types, literals, and conversions
 
@@ -210,7 +210,7 @@ A discriminator indexes that ordered set starting at zero. For scalar-only alter
 The -O0, -O1, and -O2 compiler options affect implementation choices. Semantic checking, instantiation, integer overflow and conversion rules, cleanup and reference lifetimes apply at every level. The backend may reuse dead storage, omit unobservable computation, and forward directly into a compatible result destination when that preserves the language-visible behavior of a defined program. The compiler's stack and register layout is implementation-specific.
 
 
-## Compilation units and storage in 0.10.7 Alpha
+## Compilation units and storage in 0.10.8 Alpha
 
 Executable startup supplies the process exit call. Compiling a unit that defines main does not itself require ExitProcess. Explicit foreign calls and operations that use the Windows heap retain their required imports.
 
@@ -218,7 +218,7 @@ A declared non-template member can be defined in the enclosing namespace using t
 
 The Win64 boundary permits recursively compatible records and unions with fixed nonempty arrays, enum fields, scalars and ordinary pointers. An aggregate callback in a foreign signature uses Win64 argument and return transport. Private Order calls keep the Order convention. Never pass a function address with a different convention through a raw cast.
 
-Each input is preprocessed and type-checked independently. An included file contributes declarations in its inclusion context. File extensions do not change header semantics. A free function with a known representation can be declared with a trailing semicolon. An external global declaration uses `extern T name;`. A definition in the same unit must agree with the declaration. Top-level `private` limits a function, global, type or template to the file that declares it, as described in [private items](#private-items). Name lookup and overloading remain lexical within each translation unit.
+Each input is preprocessed and type-checked independently. An included file contributes declarations in its inclusion context. File extensions do not change header semantics. A free function with a known representation can be declared with a trailing semicolon. An external global declaration uses `extern T name;`. A definition in the same unit must agree with the declaration. Units that include the same public function or global share one copy, as described in the [unit contract](NATIVE_LINKING.md#unit-contract). Top-level `private` limits a function, global, type or template to the file that declares it, as described in [private items](#private-items). Name lookup and overloading remain lexical within each translation unit.
 
 ### Private items
 

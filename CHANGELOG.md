@@ -1,3 +1,34 @@
+# v0.10.8-alpha
+
+Separately compiled files can now include the same public functions and global variables.
+
+~~~cpp
+// math.ord
+int calls{0};
+int add(int a, int b) { ++calls; return a + b; }
+
+// a.ord
+#include "math.ord"
+int more();
+int main() { return add(1, 2) + more() + calls; }   // 3 + 7 + 2
+
+// b.ord
+#include "math.ord"
+int more() { return add(3, 4); }
+~~~
+
+`orderc a.ord b.ord` used to stop with a duplicate definition error. Now it links and returns 12. No keyword or flag is needed.
+
+* The program keeps one copy of each function and one of each global. Every file sees the same value.
+* A shared global is initialized once and destroyed once.
+* This also works for objects built with `-c` and static libraries built with `-lib`.
+* Two included files that define the same name differently are still an error. The message names the function or global.
+* Each EXE and DLL has its own copy. `private` items still belong to one file.
+
+List only your own files. Passing `math.ord` to the compiler as well as including it defines everything in it twice, which is an error.
+
+There are no language, ABI or command-line changes. Existing 0.10.7 objects remain compatible. Rebuild them to share what they include. Generated code for single-file programs is unchanged.
+
 # v0.10.7-alpha
 
 `private` now keeps a declaration inside its own file. It replaces `static` outside a type.
