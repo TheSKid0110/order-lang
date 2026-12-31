@@ -1,14 +1,14 @@
-# Order 0.10.5 Alpha
+# Order 0.10.6 Alpha
 
 Order is an experimental native systems programming language for Windows x64. Arrays have value semantics, references can own temporaries, and raw pointers occupy eight bytes. Order emits x64 assembly directly. Ordinary programs need no C or C++ runtime or mandatory standard library.
 
-[Website](https://theskid0110.github.io/order-lang/) · [Download Windows x64](https://github.com/TheSKid0110/order-lang/releases/download/v0.10.5-alpha/Order-v0.10.5-alpha-windows-x64.zip) · [SHA-256](https://github.com/TheSKid0110/order-lang/releases/download/v0.10.5-alpha/Order-v0.10.5-alpha-windows-x64.zip.sha256)
+[Website](https://theskid0110.github.io/order-lang/) · [Download Windows x64](https://github.com/TheSKid0110/order-lang/releases/download/v0.10.6-alpha/Order-v0.10.6-alpha-windows-x64.zip) · [SHA-256](https://github.com/TheSKid0110/order-lang/releases/download/v0.10.6-alpha/Order-v0.10.6-alpha-windows-x64.zip.sha256)
 
-**v0.10.5-alpha** is an experimental prerelease. The proprietary compiler is free for unlimited personal and commercial use, including paid hosted compilation. Installation or use signifies acceptance of the [compiler license](LICENSE.txt). Redistribution outside the permitted internal sharing arrangements requires prior written permission. Your applications remain royalty-free. This repository contains documentation, examples, editor support, benchmarks and the website. The compiler source is private.
+**v0.10.6-alpha** is an experimental prerelease. The proprietary compiler is free for unlimited personal and commercial use, including paid hosted compilation. Installation or use signifies acceptance of the [compiler license](LICENSE.txt). Redistribution outside the permitted internal sharing arrangements requires prior written permission. Your applications remain royalty-free. This repository contains documentation, examples, editor support, benchmarks and the website. The compiler source is private.
 
-## Upgrading to 0.10.5
+## Upgrading to 0.10.6
 
-Rebuild objects and static libraries with `-O2` (the default) to get smaller native code. Order now omits unused helpers, skips stack frames for eligible leaf functions and removes unnecessary startup loops. Existing 0.10.4 objects remain compatible. No language or ABI changes. [Inspect the object and executable](docs/NATIVE_LINKING.md#windows-dependencies).
+The compiler now warns when mixed-type arithmetic loses information. With `int n`, `n * 0.5` multiplies by zero because the left operand selects the type. It also reports wider integers that narrow to the left operand. Add an explicit cast to keep the value or accept the loss. Existing 0.10.5 objects remain compatible. No language or ABI changes. [Read the conversion rules](docs/LANGUAGE.md#types-literals-and-conversions).
 
 ## Licensing
 
@@ -16,11 +16,11 @@ Examples and benchmark results may be reused without attribution. The [editor](e
 
 ## Install
 
-Download the Windows x64 ZIP and matching SHA-256 file from [the GitHub prerelease](https://github.com/TheSKid0110/order-lang/releases/tag/v0.10.5-alpha). Run the commands below from the extracted package. GitHub source archives omit the compiler. In PowerShell, compare the full hash with the checksum before extracting.
+Download the Windows x64 ZIP and matching SHA-256 file from [the GitHub prerelease](https://github.com/TheSKid0110/order-lang/releases/tag/v0.10.6-alpha). Run the commands below from the extracted package. GitHub source archives omit the compiler. In PowerShell, compare the full hash with the checksum before extracting.
 
 ~~~powershell
-Get-FileHash .\Order-v0.10.5-alpha-windows-x64.zip -Algorithm SHA256
-Get-Content .\Order-v0.10.5-alpha-windows-x64.zip.sha256
+Get-FileHash .\Order-v0.10.6-alpha-windows-x64.zip -Algorithm SHA256
+Get-Content .\Order-v0.10.6-alpha-windows-x64.zip.sha256
 ~~~
 
 Extract to a writable folder. Install Visual Studio Build Tools with the MSVC v143 x64/x86 build tools component. Microsoft supplies the required ml64.exe and link.exe separately. Open the x64 Native Tools Command Prompt and change to the extracted folder. Alternatively set ORDERC_TOOLS to the full Hostx64\x64 directory containing both installed tools. Keep their supporting files in place. Compiling ordinary Order programs does not invoke cl.exe or require SDK libraries.

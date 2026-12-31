@@ -1,6 +1,6 @@
-# Order 0.10.5 Alpha language specification
+# Order 0.10.6 Alpha language specification
 
-This document describes the implemented 0.10.5 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
+This document describes the implemented 0.10.6 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
 
 ## Types, literals, and conversions
 
@@ -15,7 +15,7 @@ This document describes the implemented 0.10.5 Alpha rules. Provisional choices 
 | Pointer | 64 bits |
 | `void` | No storage |
 
-The integer types `char`, `short`, `int`, and `long` have signed and unsigned variants. Plain `char` is signed. Signed integers use two's complement. Integer arithmetic wraps and integer narrowing discards high bits. Arithmetic between operands of the same integer type retains that type. For primitive arithmetic, bitwise operations, and numeric comparisons, the unqualified type of the left operand determines the operation type. The right operand converts to that type. Comparisons return bool. Shifts keep their separate count rules, and the conditional operator retains its established branch conversions. Floating-to-integer conversion truncates toward zero and has undefined behavior outside the destination range.
+The integer types `char`, `short`, `int`, and `long` have signed and unsigned variants. Plain `char` is signed. Signed integers use two's complement. Integer arithmetic wraps and integer narrowing discards high bits. Arithmetic between operands of the same integer type retains that type. For primitive arithmetic, bitwise operations, and numeric comparisons, the unqualified type of the left operand determines the operation type. The right operand converts to that type. The compiler warns when this converts a floating right operand to an integer type, or a wider integer to a narrower one, including in comparisons and compound assignments. Integer constants that keep their value, or whose low bits suffice for the operation, do not warn. Cast either operand explicitly to choose the type and silence the warning. Comparisons return bool. Shifts keep their separate count rules, and the conditional operator retains its established branch conversions. Floating-to-integer conversion truncates toward zero and has undefined behavior outside the destination range.
 
 Copy-initialization and assignment permit supported numerical narrowing. Braces reject narrowing, with the usual constant-expression exceptions for representable values. Array brace conversion checks the element types independently of individual runtime element values.
 
@@ -210,7 +210,7 @@ A discriminator indexes that ordered set starting at zero. For scalar-only alter
 The -O0, -O1, and -O2 compiler options affect implementation choices. Semantic checking, instantiation, integer overflow and conversion rules, cleanup and reference lifetimes apply at every level. The backend may reuse dead storage, omit unobservable computation, and forward directly into a compatible result destination when that preserves the language-visible behavior of a defined program. The compiler's stack and register layout is implementation-specific.
 
 
-## Compilation units and storage in 0.10.5 Alpha
+## Compilation units and storage in 0.10.6 Alpha
 
 Executable startup supplies the process exit call. Compiling a unit that defines main does not itself require ExitProcess. Explicit foreign calls and operations that use the Windows heap retain their required imports.
 

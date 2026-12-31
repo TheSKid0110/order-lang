@@ -1,3 +1,15 @@
+# v0.10.6-alpha
+
+The compiler now warns when mixed-type arithmetic loses information. The left operand selects the calculation type, so a floating right operand can lose its fraction and a wider integer can lose its high bits. Comparisons and compound assignments are checked too.
+
+~~~cpp
+int n = 3;
+double a = n * 0.5;          // warning: 0.5 converts to int, result is 0
+double b = (double)n * 0.5;  // 1.5
+~~~
+
+Cast either operand to choose the type. Constants that lose nothing, such as `c & 0xff`, stay quiet. Warnings go to stderr and leave the exit status and generated code unchanged. Existing 0.10.5 objects remain compatible. No language or ABI changes.
+
 # v0.10.5-alpha
 
 Rebuild objects and static libraries with `-O2` (the default) to get smaller native code. Order now omits unused helpers, skips stack frames for eligible leaf functions and removes unnecessary startup loops. Existing 0.10.4 objects remain compatible. No language or ABI changes.
