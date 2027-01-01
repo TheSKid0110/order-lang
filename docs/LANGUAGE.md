@@ -1,6 +1,6 @@
-# Order 0.10.13 Alpha language specification
+# Order 0.10.14 Alpha language specification
 
-This document describes the implemented 0.10.13 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
+This document describes the implemented 0.10.14 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
 
 ## Types, literals, and conversions
 
@@ -17,7 +17,7 @@ This document describes the implemented 0.10.13 Alpha rules. Provisional choices
 
 The integer types `char`, `short`, `int`, and `long` have signed and unsigned variants. Plain `char` is signed. Signed integers use two's complement. Integer arithmetic wraps and integer narrowing discards high bits. Arithmetic between operands of the same integer type retains that type. For primitive arithmetic, bitwise operations, and numeric comparisons, the unqualified type of the left operand determines the operation type. The right operand converts to that type. The compiler warns when this converts a floating right operand to an integer type, or a wider integer to a narrower one, including in comparisons and compound assignments. Integer constants that keep their value, or whose low bits suffice for the operation, do not warn. Cast either operand explicitly to choose the type and silence the warning. It also warns when the right operand of `/`, `%`, `/=` or `%=` is a literal zero and the calculation uses integers. Comparisons return bool. Shifts keep their separate count rules, and the conditional operator retains its established branch conversions. Floating-to-integer conversion truncates toward zero and has undefined behavior outside the destination range.
 
-Copy-initialization and assignment permit supported numerical narrowing. Braces reject narrowing, with the usual constant-expression exceptions for representable values. Array brace conversion checks the element types independently of individual runtime element values.
+Creating a value with `=`, including `= {...}`, and assignment permit supported numerical narrowing. Braces without `=` reject narrowing, with the usual constant-expression exceptions for representable values. Array brace conversion checks the element types independently of individual runtime element values.
 
 Integer literals accept decimal and the `0x`, `0b`, and `0o` prefixes. Leading zeroes alone leave a literal decimal. The implemented width suffixes are `i8`, `i16`, `i32`, and `i64`, with `s` and `l` aliases for `i16` and `i64`. An optional `u` before or after a width suffix selects unsigned. Unsuffixed positive literals choose `int` or `long` when representable. Large nondecimal literals can select `unsigned long`. A decimal point or exponent introduces a floating literal. A trailing `f` selects binary32. Character literals hold a single byte. Boolean literals are `true` and `false`. `nullptr` converts to pointer types.
 
@@ -68,7 +68,7 @@ This rule applies to typed and inferred references, including const references a
 
 Arrays are values and never decay implicitly. Local extents use the enclosing scope and are evaluated once in declaration order. Constant extents use fixed stack storage. Runtime arrays use automatic stack storage. The compiler captures each runtime extent at construction. Mutating a variable used to calculate an extent leaves the constructed shape unchanged. Array element storage contains only contiguous elements. Extents are separate compiler-managed integer values. Extent zero is valid. A known negative extent is an error. Runtime negative extents, size overflow, and accesses outside valid source storage have undefined behavior.
 
-Arrays are contiguous and rectangular. Dimensions are written outermost first and subarrays can be copied or referenced. `&a` gives the first scalar element's address, including for multidimensional arrays. Copies use the destination shape and recursively use source and destination row strides. Each destination element is converted to its declared type. Widening is unsafe and can access storage past the source extent. Brace array copies require equal extents. Nested brace lists zero-initialize unspecified elements. Empty brackets infer a dimension from the corresponding source dimension or a brace list.
+Arrays are contiguous and rectangular. Dimensions are written outermost first and subarrays can be copied or referenced. `&a` gives the first scalar element's address, including for multidimensional arrays. Copies use the destination shape and recursively use source and destination row strides. Each destination element is converted to its declared type. Widening is unsafe and can access storage past the source extent. The compiler warns when it knows that the extents differ. Brace array copies require equal extents. Nested brace lists zero-initialize unspecified elements. Empty brackets infer a dimension from the corresponding source dimension or a brace list.
 
 Fixed or inferred parameters may be passed by value or by reference. Value parameters copy and reference parameters alias. Dependent expressions may refer to earlier parameters. Reference binding, including parameters and reference returns, preserves the actual object's shape. A provable mismatch is an error. A mismatch detected at runtime traps in this implementation. Ordinary array value conversion still uses the destination shape. Array return types precede the function name, as in `int[3] fixed()`, `int[] runtime(int n)`, and `int[]& alias(int (&a)[])`. A runtime value result can obtain dimensions from its return expression or from explicit extent expressions. A side-effect-free result extent that depends only on integral by-value arguments can be evaluated by the caller before the call. Other explicit extent expressions are evaluated once at function entry. Array references still follow the ordinary lifetime rules.
 
@@ -83,6 +83,60 @@ A fixed array alias can use reducible integral expressions. In a declaration suc
 Array members require fixed extents, including for multidimensional and zero-length members. Local objects may still use runtime arrays. The field's type controls layout even when an enclosing object is packed and the field is consequently unaligned.
 
 ## Construction, copying, and references
+
+### Creating a value with braces or with =
+
+```cpp
+struct Point { int x; int y{7}; };
+struct Circle { int area; Circle(int r) { area{3 * r * r}; } };
+struct Total { int sum; Total(const int[]& items) { sum{0}; for (int x : items) sum += x; } };
+```
+
+**`T x{value}` and `T x = value` do the same thing. The only difference is that braces are strict about types, and `=` casts.** `T x = {1, 2}` is the form with `=` for several values. Without braces, `=` takes one value, and that value has to be able to become a `T`: `Circle c = 2;` calls the constructor, but `Point p = 5;` and `int a[3] = 5;` are errors.
+
+| Strict | Casts |
+| --- | --- |
+| `int x{2.5};` is an error | `int x = 2.5;` gives 2 |
+| `Point p{1.5, 2};` is an error | `Point p = {1.5, 2};` gives 1 and 2 |
+| `Circle c{2.5};` is an error | `Circle c = 2.5;` calls `Circle` with 2 |
+| `int a[2]{1.5, 2};` is an error | `int a[2] = {1.5, 2};` gives 1 and 2 |
+
+Strict means that a number must have the right type, or a smaller type of the same kind, such as `int` for `long` or `float` for `double`. Whole numbers and floating-point numbers do not mix: with `int i{5};`, `double d{i};` is an error. A constant only has to fit, so `long n{5};`, `float f{1.5};` and `double h{3};` work.
+
+These rules are the same for both forms:
+
+1. A value of the same type is copied. `Point q{p};` and `Point q = p;` both copy `p`.
+2. Otherwise the values are used in order. They go into the elements of an array, the fields of a struct without constructors, or the parameters of a constructor. An element or field that is an array or a struct can have its own braces inside.
+3. Too many values is an error.
+4. Elements and fields without a value get their default, or zero if they have none. A constructor needs a value for every parameter. Constructors cannot have `auto` or `...` parameters.
+5. Each value of a constructor fills one parameter. Inner braces fill a parameter that is an array or an object, taken by value or const reference. `Total t{{1, 2, 3}};` gives one array, and a constructor with two arrays takes `{{1, 2}, {3}}`.
+6. When no constructor takes the values that way, all of them together fill the array of a constructor whose only parameter is an array. `Total t{1, 2, 3};` is short for `Total t{{1, 2, 3}};`. An array of `char` is only filled from `char` values, so a number never becomes text.
+
+#### Values with and without a type
+
+A type followed by braces is a value of that type: `Point{1, 2}` is a `Point` and `int[]{1, 2, 3}` is an array of three `int`. It can be used wherever a value can: as an argument, in `return`, in a loop, or after `auto x =`. An extent can be written, as in `int[4]{1, 2}`, and must be known at compile time. The values inside are strict.
+
+Braces without a type are not a value. They take their type from the place they fill: a field, an element or a parameter. When two types fit, it is an error, and writing the type decides:
+
+```cpp
+struct Shape { Shape(const Point& p) { } Shape(const int[]& items) { } };
+
+Shape a{{1, 2}};         // error: a Point or an array?
+Shape b{Point{1, 2}};
+Shape c{int[]{1, 2}};
+```
+
+A value that has a type is checked by that type. Two structs with the same fields are still different types, and neither becomes the other.
+
+`T& x{y}` and `T& x = y` make another name for `y` and copy nothing. If `y` is a temporary object or array, `x` keeps it.
+
+The cast of `=` reaches everything inside its braces, except a value that names its own type. `Point p = {Circle{2.5}.area, 1};` is an error because `Circle{2.5}` is strict. `new T{...}` is strict too, and so are values in the braces of a loop.
+
+`T x;` without a value calls the constructor without parameters, or gives fields their defaults. Numbers and pointers without a default keep whatever was in memory.
+
+These rules are for creating a value. Everywhere else, in arguments, returned values and later assignments, a number can be cast but an object cannot: it must already have the right type. `Circle c = 2;` creates a `Circle` from 2, while `c = 2;` and `area(2)` would have to turn an `int` into a `Circle`, so they are errors. Write `c = Circle{2};` and `area(Circle{2})`.
+
+### Details
 
 ```cpp
 struct Sample {
@@ -105,9 +159,9 @@ struct Sample {
 
 The compiler collects direct constructor-body member initializers and executes them once in declaration order before ordinary statements. An explicit initializer overrides a field default. A nested object invokes default construction when omitted. Omitted primitives in a user constructor or ordinary unbraced default initialization retain uninitialized storage unless they have defaults. Omitted fields in brace aggregate initialization receive their defaults or value initialization. Required references and const fields must have an initialization path. An ordinary assignment does not initialize them.
 
-`T x{...}` is direct initialization, `T x = expression` copies, and `T& x = expression` binds. When the expression of `T x = expression` has another type and `T` is an object type with constructors, the value constructs `x` as `T x{expression}` would, so `string s = "text";` works. The same holds for array elements and field defaults. Arguments, returned values and later assignments do not construct objects this way, so write the type there.
+`T x{...}` is direct initialization, `T x = expression` copies, and `T& x = expression` binds. The rules above say what happens when the types differ.
 
-When no constructor takes the values in braces one by one, they fill an array for a constructor whose only parameter is an array by value or const reference, as in `list<int> a{1, 2, 3};`. Constructors that take the values one by one always come first. An array whose element type matches every value is preferred, and several equal choices are an error. The array lives until the full expression ends. A single value after `=` never becomes an array.
+Inner braces among the values of a constructor fill an array parameter, as in `list<int> a{{1, 2, 3}};`, or build an object parameter. An array parameter whose element type matches every value is preferred, and several equal choices are an error. An array parameter with a fixed extent can get fewer values when its elements have a default. The array lives until the full expression ends.
 
 A borrow stores an address, and an owning reference can use the temporary's storage directly. A member's borrow-versus-own classification must agree across construction paths. Each borrowed member takes an eight-byte address on x64. Each owning member takes exactly the owned representation. Member copying replicates a borrow and independently copies an owned value. Member assignment writes through the existing reference, preserving its binding. Pointer members copy their addresses. Custom copy constructors and assignment operators override memberwise behavior when selected. Implicit assignment is unavailable when a required field is const or unassignable.
 
@@ -267,7 +321,7 @@ A discriminator indexes that ordered set starting at zero. For scalar-only alter
 The -O0, -O1, and -O2 compiler options affect implementation choices. Semantic checking, instantiation, integer overflow and conversion rules, cleanup and reference lifetimes apply at every level. The backend may reuse dead storage, omit unobservable computation, and forward directly into a compatible result destination when that preserves the language-visible behavior of a defined program. The compiler's stack and register layout is implementation-specific.
 
 
-## Compilation units and storage in 0.10.13 Alpha
+## Compilation units and storage in 0.10.14 Alpha
 
 Executable startup supplies the process exit call. Compiling a unit that defines main does not itself require ExitProcess. Explicit foreign calls and operations that use the Windows heap retain their required imports.
 

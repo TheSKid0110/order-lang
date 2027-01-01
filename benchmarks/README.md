@@ -2,7 +2,7 @@
 
 Benchmark code is [MIT licensed](LICENSE.txt). Measurements may be reused without attribution.
 
-The published measurements are from Order 0.10.10. They have not been updated for 0.10.13.
+The published measurements are from Order 0.10.10. They have not been updated for 0.10.14.
 
 The geometric mean of Order -O2 execution time divided by MSVC /O2 time was **1.325×** on one Windows x64 host across 35 matched workloads. Lower is faster. Order took about 32.5% longer by this measure. Six matched workloads had lower Order medians. This result does not predict performance on another machine or application.
 

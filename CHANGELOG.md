@@ -1,3 +1,29 @@
+# v0.10.14-alpha
+
+There is now one rule for braces and `=` when you create something: braces are strict about types, and `=` casts. Otherwise they do the same.
+
+~~~cpp
+Point p = {1.5, 2};            // 1 and 2
+Point q{1.5, 2};               // error, 1.5 is not an int
+
+auto numbers = int[]{1, 2, 3}; // an array written as a value
+print(int[]{4, 5, 6});
+
+Two t{{1, 2}, {3}};            // a constructor that takes two arrays
+~~~
+
+* `= {...}` casts the numbers inside, as `=` already did for a single value.
+* `int[]{1, 2, 3}` is an array value. Use it as an argument, in `return`, in a loop or after `auto x =`. It works for any element type.
+* Inner braces fill an array or object parameter of a constructor. `list<int> a{1, 2, 3};` still works and means `list<int> a{{1, 2, 3}};`.
+* Braces that fit two types are an error. Write the type to choose, as in `Point{1, 2}` or `int[]{1, 2}`.
+* `auto q{p};` and `Point q{p};` copy a struct without constructors. `auto q{p};` gave wrong values before.
+* `(Point{1, 2}).x` and `countof(list<int>{1, 2})` compile.
+* Copying between arrays of different sizes gives a warning, because the copy leaves out values or reads past the end. Sizes only known while the program runs are not checked.
+* A constructor with `auto` or `...` parameters is an error. It was silently ignored before.
+* Text in a longer field or global, as in `char name[10] = "abc";`, is followed by zeros, as in local variables. It was followed by other memory before.
+
+Programs written for 0.10.13 need no changes, except that a number in braces no longer becomes text, so `string s{65};` is an error, and that constructors with `auto` are refused.
+
 # v0.10.13-alpha
 
 Values can be written directly when you create something.
