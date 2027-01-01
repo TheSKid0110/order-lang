@@ -1,6 +1,6 @@
-# Order 0.10.14 Alpha language specification
+# Order 0.10.15 Alpha language specification
 
-This document describes the implemented 0.10.14 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
+This document describes the implemented 0.10.15 Alpha rules. Provisional choices and remaining restrictions are listed in [../KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md). Order targets native Windows x64 and provides an unsafe object model with explicit pointers and no bundled standard library.
 
 ## Types, literals, and conversions
 
@@ -41,7 +41,7 @@ The compiler warns when a local number, enumeration or pointer is read before an
 
 `p[i]` yields the offset address and `*p[i]` accesses the element. Typed pointer offsets scale by pointee size. `void*` offsets are measured in bytes. Dereferencing `void*` is invalid. Pointers contain addresses only.
 
-References use `T&`. An initialized reference aliases a compatible existing object or owns the scalar temporary it materializes from a value. An array reference can own brace-initialized array storage. A reference bound to a returned array value keeps the caller's temporary for its scope. Subsequent bindings alias the same storage. Reference arguments can materialize temporaries for the call. Reference returns never extend the referent's lifetime. Dangling reference returns are accepted. Const applies independently to the base object and to pointer levels.
+References use `T&`. An initialized reference aliases a compatible existing object or owns the scalar temporary it materializes from a value. An array reference can own brace-initialized array storage. A reference bound to a returned array value keeps the caller's temporary for its scope. Subsequent bindings alias the same storage. Reference arguments can materialize temporaries for the call. A `const` number reference parameter also takes a variable of another number type, by casting a copy for the call. Other overloads that fit win over this. Reference returns never extend the referent's lifetime. Dangling reference returns are accepted. Const applies independently to the base object and to pointer levels.
 
 - `static_cast<T>(x)` supports numerical conversions, compatible pointer conversions, and conversion from `void*` to an object pointer with sufficient qualification. It also supports discarding to `void` and qualification-only lvalue reference casts.
 - `reinterpret_cast<T>(x)` reads the source representation. Primitive value casts preserve equal-width bits, discard high bits when narrowing, and zero-extend when widening. This includes integer and floating-point bit patterns, signed zero, and Boolean bytes. Boolean operations interpret zero as false and nonzero as true. Pointer-to-integer, integer-to-pointer, and object pointer reinterpretation remain available subject to the implemented const checks. A reference cast reuses the address with a new scalar referent type.
@@ -321,7 +321,7 @@ A discriminator indexes that ordered set starting at zero. For scalar-only alter
 The -O0, -O1, and -O2 compiler options affect implementation choices. Semantic checking, instantiation, integer overflow and conversion rules, cleanup and reference lifetimes apply at every level. The backend may reuse dead storage, omit unobservable computation, and forward directly into a compatible result destination when that preserves the language-visible behavior of a defined program. The compiler's stack and register layout is implementation-specific.
 
 
-## Compilation units and storage in 0.10.14 Alpha
+## Compilation units and storage in 0.10.15 Alpha
 
 Executable startup supplies the process exit call. Compiling a unit that defines main does not itself require ExitProcess. Explicit foreign calls and operations that use the Windows heap retain their required imports.
 

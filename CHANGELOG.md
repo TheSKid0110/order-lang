@@ -1,3 +1,23 @@
+# v0.10.15-alpha
+
+A `const` reference parameter now takes a number variable of another type, as a value parameter already did.
+
+~~~cpp
+int look(const int& v) { return v; }
+
+double d{2.5};
+look(2.5);    // 2
+look(d);      // 2, an error before
+~~~
+
+* The function gets a copy that was cast. Plain `int&` still needs an `int` variable, because the function may change it.
+* Other overloads that fit win over this, so existing calls keep the function they used.
+* Braces stay strict. `S s{d};` is an error when the constructor takes a `const int&` and `d` is a `double`.
+* Messages name enums, as in `cannot convert int to Color` and `Box<Color>`. They named the integer type before.
+* `p = {3, 4};` explains that braces need a type there, as in `Point{3, 4}`.
+
+Programs written for 0.10.14 need no changes.
+
 # v0.10.14-alpha
 
 There is now one rule for braces and `=` when you create something: braces are strict about types, and `=` casts. Otherwise they do the same.
