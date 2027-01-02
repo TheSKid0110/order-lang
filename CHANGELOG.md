@@ -1,3 +1,24 @@
+# v0.11.0-alpha
+
+Types can now be used above the line that declares them, in one file and across included files.
+
+~~~cpp
+int area(Size size) { return size.width * size.height; }
+
+struct Parent { Child* child; };
+struct Child { Parent* parent; };
+struct Size { int width; int height; };
+~~~
+
+* This covers structs, classes, unions, enums, typedefs and type templates. `struct Child;` still works but is not needed.
+* Files can include each other.
+* A member such as `int S::f() { ... }` can stand above `struct S`, and an enum can use a value of an enum further down.
+* A variable, parameter, field or function keeps its name when a type further down has the same one.
+* A type cannot need itself. The message says so, as in `'A' contains itself (use a pointer, such as A* next)`.
+* Macros, type names inside a function and the setup of globals keep their written order.
+
+Programs written for 0.10.15 need no changes, with one exception. In a namespace, a type of that namespace now wins over an outer one with the same name, even when it stands further down.
+
 # v0.10.15-alpha
 
 A `const` reference parameter now takes a number variable of another type, as a value parameter already did.

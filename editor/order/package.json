@@ -2,7 +2,7 @@
   "name": "order-language",
   "publisher": "order-local",
   "displayName": "Order Language",
-  "version": "0.10.15",
+  "version": "0.11.0",
   "engines": {
     "vscode": "^1.75.0"
   },
